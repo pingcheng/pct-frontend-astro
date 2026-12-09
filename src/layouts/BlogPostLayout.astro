@@ -17,10 +17,9 @@ const canonical = new URL(currentPath, Astro.site).href;
 const isCjk = containsCjk(post.title);
 
 const allPosts = Object.values(
-    import.meta.glob<MarkdownInstance<BlogFrontmatter>>(
-        "../pages/blog/*.md",
-        { eager: true },
-    ),
+    import.meta.glob<MarkdownInstance<BlogFrontmatter>>("../pages/blog/*.md", {
+        eager: true,
+    }),
 ).sort(
     (a, b) =>
         Date.parse(b.frontmatter.publishedAt) -
@@ -79,7 +78,11 @@ const nextPost =
                 <a
                     class="next-post"
                     href={`${nextPost.url?.replace(/\/+$/, "")}/`}
-                    lang={containsCjk(nextPost.frontmatter.title) ? "zh-CN" : undefined}
+                    lang={
+                        containsCjk(nextPost.frontmatter.title)
+                            ? "zh-CN"
+                            : undefined
+                    }
                 >
                     <span class="next-post-label">Next post</span>
                     <span class="next-post-title">
@@ -286,6 +289,20 @@ const nextPost =
         border-radius: 4px;
         transition: filter var(--dur-medium) var(--ease-out);
     }
+    .article-body :global(.x-embed) {
+        display: flex;
+        justify-content: center;
+        margin-block: 32px;
+    }
+    .article-body :global(.x-embed > blockquote.twitter-tweet) {
+        width: 100%;
+        max-width: 550px;
+        margin-block: 0;
+    }
+    .article-body :global(.x-embed .twitter-tweet-rendered) {
+        margin-block: 0 !important;
+        margin-inline: auto !important;
+    }
     :global(:root[data-theme="dark"]) .article-body :global(img) {
         filter: brightness(0.92) contrast(1.02);
     }
@@ -378,3 +395,99 @@ const nextPost =
         }
     }
 </style>
+
+<script>
+    interface TwitterWidgets {
+        widgets?: {
+            load: (root?: HTMLElement) => void;
+        };
+    }
+
+    declare global {
+        interface Window {
+            twttr?: TwitterWidgets;
+        }
+    }
+
+    const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    let themeCleanup: AbortController | undefined;
+
+    function resolvedEmbedTheme(): "dark" | "light" {
+        const explicit = document.documentElement.dataset.theme;
+        if (explicit === "dark" || explicit === "light") return explicit;
+        return darkQuery.matches ? "dark" : "light";
+    }
+
+    function syncRenderedXEmbeds() {
+        const theme = resolvedEmbedTheme();
+        document
+            .querySelectorAll<HTMLElement>("blockquote.twitter-tweet")
+            .forEach((quote) => {
+                quote.dataset.theme = theme;
+            });
+        document
+            .querySelectorAll<HTMLIFrameElement>(
+                ".x-embed iframe[src*='platform.twitter.com/embed/']",
+            )
+            .forEach((frame) => {
+                try {
+                    const url = new URL(frame.src);
+                    if (url.searchParams.get("theme") !== theme) {
+                        url.searchParams.set("theme", theme);
+                        frame.src = url.toString();
+                    }
+                } catch {
+                    // Leave malformed iframe URLs untouched.
+                }
+            });
+    }
+
+    function setupXEmbeds() {
+        themeCleanup?.abort();
+        themeCleanup = undefined;
+
+        const quotes = document.querySelectorAll<HTMLElement>(
+            "blockquote.twitter-tweet",
+        );
+        if (quotes.length === 0) return;
+
+        const theme = resolvedEmbedTheme();
+        quotes.forEach((quote) => {
+            quote.dataset.theme = theme;
+            quote.dataset.dnt = "true";
+        });
+
+        const controller = new AbortController();
+        themeCleanup = controller;
+        const observer = new MutationObserver(syncRenderedXEmbeds);
+        observer.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-theme"],
+        });
+        controller.signal.addEventListener("abort", () =>
+            observer.disconnect(),
+        );
+        darkQuery.addEventListener("change", syncRenderedXEmbeds, {
+            signal: controller.signal,
+        });
+
+        if (window.twttr?.widgets) {
+            window.twttr.widgets.load(document.body);
+            return;
+        }
+        if (
+            document.querySelector(
+                'script[src="https://platform.twitter.com/widgets.js"]',
+            )
+        ) {
+            return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://platform.twitter.com/widgets.js";
+        script.async = true;
+        document.head.appendChild(script);
+    }
+
+    setupXEmbeds();
+    document.addEventListener("astro:page-load", setupXEmbeds);
+</script>
