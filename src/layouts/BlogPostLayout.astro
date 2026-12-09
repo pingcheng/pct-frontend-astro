@@ -303,6 +303,16 @@ const nextPost =
         margin-block: 0 !important;
         margin-inline: auto !important;
     }
+    /*
+     * X's embed document stays in light color-scheme even with theme=dark.
+     * When the iframe inherits color-scheme: dark from :root, browsers paint
+     * an opaque white canvas behind the rounded card; matching light restores
+     * iframe transparency.
+     */
+    .article-body :global(.x-embed iframe) {
+        color-scheme: light;
+        border-radius: 12px;
+    }
     :global(:root[data-theme="dark"]) .article-body :global(img) {
         filter: brightness(0.92) contrast(1.02);
     }
