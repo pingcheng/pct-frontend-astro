@@ -187,6 +187,16 @@ describe("Blog static output", () => {
             ).toHaveLength(2);
         },
     );
+    it("wraps markdown tables in scrollable containers", () => {
+        load("blog/deleting-my-agent-instructions/index.html");
+        const tables = document.querySelectorAll(".article-body table");
+        expect(tables).toHaveLength(2);
+        for (const table of tables) {
+            expect(table.parentElement?.classList.contains("table-wrap")).toBe(
+                true,
+            );
+        }
+    });
     it("includes both blog routes in the sitemap and builds no unknown post", () => {
         const sitemap = fs.readFileSync(
             path.join(dist, "sitemap-0.xml"),

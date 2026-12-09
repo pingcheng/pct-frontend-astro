@@ -151,7 +151,7 @@ const nextPost =
     }
     .article-body {
         margin-top: 40px;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
         font-size: 17px;
         line-height: 1.8;
     }
@@ -262,23 +262,50 @@ const nextPost =
         margin-block: 40px;
         border-color: var(--color-border);
     }
-    .article-body :global(table) {
-        display: block;
+    .article-body :global(.table-wrap) {
         max-width: 100%;
         overflow-x: auto;
+        margin-block: 28px;
+        border: 1px solid var(--color-border);
+        border-radius: 3px;
+        -webkit-overflow-scrolling: touch;
+    }
+    .article-body :global(table) {
+        width: 100%;
         border-collapse: collapse;
         margin-block: 28px;
         font-size: 14px;
+        line-height: 1.45;
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+    .article-body :global(.table-wrap > table) {
+        margin-block: 0;
     }
     .article-body :global(th),
     .article-body :global(td) {
         padding: 12px 16px;
         text-align: left;
+        vertical-align: top;
         border-bottom: 1px solid var(--color-border);
+    }
+    .article-body :global(.table-wrap tbody tr:last-child td) {
+        border-bottom: 0;
     }
     .article-body :global(th) {
         font-weight: 600;
+        vertical-align: bottom;
         background: var(--color-card);
+    }
+    .article-body :global(td) {
+        font-variant-numeric: tabular-nums;
+    }
+    .article-body :global(th:first-child),
+    .article-body :global(td:first-child) {
+        min-width: 10rem;
+    }
+    .article-body :global(table code) {
+        white-space: nowrap;
     }
     .article-body :global(img) {
         display: block;
@@ -394,6 +421,17 @@ const nextPost =
         }
         .article-body :global(blockquote) {
             padding: 14px 16px;
+        }
+        .article-body :global(table) {
+            font-size: 13px;
+        }
+        .article-body :global(th),
+        .article-body :global(td) {
+            padding: 10px 12px;
+        }
+        .article-body :global(th:first-child),
+        .article-body :global(td:first-child) {
+            min-width: 9rem;
         }
         .article-meta {
             gap: 8px 18px;
