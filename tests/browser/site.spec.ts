@@ -36,7 +36,6 @@ function installBrowserErrorGuards(page: Page) {
   });
 
   page.on('request', (request) => {
-    // Noto Serif SC (the CJK display font) is the one asset allowed from Google Fonts.
     if (NOTO_SERIF_SC.test(request.url())) return;
     if (/fonts\.googleapis|fonts\.gstatic|_vercel\/|vercel-insights|avatars0?\.githubusercontent|pct-frontend-assets\.s3/.test(request.url())) {
       errors.unexpectedRequests.push(request.url());
@@ -61,7 +60,6 @@ async function expectNoHorizontalOverflow(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  // Analytics can fail on restricted networks; site rendering must still work.
   await page.route('https://www.googletagmanager.com/**', (route) => route.abort());
 
   installBrowserErrorGuards(page);
@@ -199,7 +197,6 @@ test.describe('personal site browser smoke', () => {
 test('mobile menu works before slow images finish loading', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Mobile navigation is only rendered on mobile viewports.');
 
-  // Hold the avatar so the window load event can't fire yet.
   const { profile } = await import('../../src/data/profile');
   let releaseAvatar = () => {};
   const avatarHeld = new Promise<void>((resolve) => (releaseAvatar = resolve));
@@ -215,7 +212,6 @@ test('mobile menu works before slow images finish loading', async ({ page, isMob
   await expect(page.getByRole('button', { name: 'Close main menu' })).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#mobile-menu').getByRole('link', { name: 'Blog' })).toBeVisible();
 
-  // The later page-load setup must not break or reset the open menu.
   releaseAvatar();
   await page.waitForLoadState('load');
   await expect(page.getByRole('button', { name: 'Close main menu' })).toHaveAttribute('aria-expanded', 'true');

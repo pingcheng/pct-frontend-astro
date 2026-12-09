@@ -1,6 +1,5 @@
 export type Theme = "light" | "dark" | "system";
 
-/** localStorage key for the visitor's choice. BaseLayout's pre-paint script reads the same key. */
 export const THEME_STORAGE_KEY = "theme";
 
 export function isTheme(value: unknown): value is Theme {
@@ -22,7 +21,6 @@ export function writeTheme(theme: Theme): void {
         if (theme === "system") localStorage.removeItem(THEME_STORAGE_KEY);
         else localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
-        // Storage can be blocked; the choice still applies to this page.
     }
 }
 
@@ -39,4 +37,23 @@ export function currentTheme(root: HTMLElement): Theme {
 export function applyTheme(root: HTMLElement, theme: Theme): void {
     if (theme === "system") delete root.dataset.theme;
     else root.dataset.theme = theme;
+}
+
+export function buildPrePaintThemeScript(): string {
+    return `
+(function () {
+  function apply(root, theme) {
+    if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+    else delete root.dataset.theme;
+  }
+  var stored = null;
+  try { stored = localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)}); } catch (e) {}
+  apply(document.documentElement, stored);
+  if (window.__themeSwapWired) return;
+  window.__themeSwapWired = true;
+  document.addEventListener('astro:before-swap', function (event) {
+    apply(event.newDocument.documentElement, document.documentElement.dataset.theme);
+  });
+})();
+`;
 }

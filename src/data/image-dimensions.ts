@@ -1,4 +1,3 @@
-// Intrinsic dimensions of the self-hosted images. Update when replacing an asset.
 export const imageDimensions: Record<string, { width: number; height: number }> = {
   "/images/portfolio/empire-cbs/empire-cbs-1.webp": {
     "width": 1600,

@@ -30,7 +30,6 @@ describe("readingMinutes", () => {
     });
 
     it("sums CJK reading time and English word time for mixed text", () => {
-        // 700 Han chars = 2 min, 300 English words = 1.5 min → 3.5 → 4
         const mixed = Array.from(
             { length: 100 },
             () => `${han(7)} word word word`,

@@ -75,7 +75,6 @@
     display: inline;
 }
 
-/* The mobile menu drops over the page instead of pushing it down. */
 .mobileMenu {
     position: absolute;
     inset-inline: 0;

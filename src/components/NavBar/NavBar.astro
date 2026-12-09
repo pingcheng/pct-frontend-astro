@@ -15,7 +15,6 @@ const links = menuItems.map((item) => ({
     ...item,
     active: isActive(item.path, currentPath),
 }));
-// Pages without their own photo get a small one here, so the photo keeps moving between pages.
 const showAvatar = !hasOwnPortrait(currentPath);
 ---
 
@@ -121,7 +120,6 @@ const showAvatar = !hasOwnPortrait(currentPath);
 </nav>
 
 <script>
-    // The nav is re-rendered on every page, so wire up each new copy once.
     let cleanup: AbortController | undefined;
     let wiredNav: HTMLElement | undefined;
 
