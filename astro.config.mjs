@@ -1,8 +1,25 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+
+/** @type {import('satteri').HastPluginDefinition} */
+const wrapTablesPlugin = {
+  name: 'wrap-tables',
+  element: {
+    filter: ['table'],
+    visit(node, ctx) {
+      ctx.wrapNode(node, {
+        type: 'element',
+        tagName: 'div',
+        properties: { className: ['table-wrap'] },
+        children: [],
+      });
+    },
+  },
+};
 
 export default defineConfig({
   site: 'https://www.pingchengtech.com',
@@ -16,6 +33,9 @@ export default defineConfig({
     }),
   ],
   markdown: {
+    processor: satteri({
+      hastPlugins: [wrapTablesPlugin],
+    }),
     shikiConfig: {
       themes: {
         light: 'vitesse-light',
