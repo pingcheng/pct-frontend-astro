@@ -11,7 +11,7 @@ export default [
     ...eslintPluginAstro.configs.recommended,
     jsxA11y.flatConfigs.recommended,
     {
-        files: ['**/*.{js,jsx,ts,tsx,astro}'],
+        files: ['**/*.{js,jsx,ts,tsx}'],
         plugins: {
             react: reactPlugin,
             'react-hooks': reactHooks,
@@ -20,11 +20,7 @@ export default [
             ...reactPlugin.configs.recommended.rules,
             ...reactHooks.configs.recommended.rules,
             'react/react-in-jsx-scope': 'off',
-            // Astro components use standard HTML classes, so this rule is often too noisy or irrelevant
-            'react/no-unknown-property': 'off',
             '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
-            '@typescript-eslint/no-explicit-any': 'warn',
-            'react-hooks/set-state-in-effect': 'off',
         },
         settings: {
             react: {
@@ -40,17 +36,11 @@ export default [
             },
         },
         rules: {
-            'react/jsx-key': 'off',
-            'react/no-unknown-property': 'off',
-            'react/jsx-no-target-blank': 'off',
-            'prefer-rest-params': 'off',
-            // Astro templates emit native HTML, so string handlers (e.g. <img onerror="...">)
-            // are not React interaction handlers.
-            'jsx-a11y/no-noninteractive-element-interactions': 'off',
+            '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
             // role="list" on <ul> restores list semantics in Safari/VoiceOver
             // when list-style is none.
-            'jsx-a11y/no-redundant-roles': 'off',
-        }
+            'jsx-a11y/no-redundant-roles': ['error', { ul: ['list'] }],
+        },
     },
     eslintConfigPrettier,
 ];

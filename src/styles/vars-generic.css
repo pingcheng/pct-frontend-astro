@@ -1,11 +1,6 @@
 @import "./vars-light.css";
 @import "./vars-dark.css";
 
-/*
- * The theme follows the system unless the visitor picks one with the
- * theme control, which sets data-theme on <html>. color-scheme drives
- * light-dark(), so each token is declared once for both themes.
- */
 :root {
     color-scheme: light dark;
 
@@ -17,7 +12,6 @@
     --color-card: light-dark(var(--color-card-light), var(--color-card-dark));
     --color-border: light-dark(var(--color-border-light), var(--color-border-dark));
 
-    /* One easing and two durations for every hover, disclosure and menu. */
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --dur-fast: 180ms;
     --dur-medium: 280ms;

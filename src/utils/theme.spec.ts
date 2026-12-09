@@ -1,5 +1,12 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { applyTheme, currentTheme, readTheme, THEME_STORAGE_KEY, writeTheme } from "./theme";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+    applyTheme,
+    buildPrePaintThemeScript,
+    currentTheme,
+    readTheme,
+    THEME_STORAGE_KEY,
+    writeTheme,
+} from "./theme";
 
 afterEach(() => {
     localStorage.clear();
@@ -45,5 +52,49 @@ describe("currentTheme", () => {
         applyTheme(root, "light");
         expect(currentTheme(root)).toBe("light");
         expect(readTheme()).toBe("system");
+    });
+});
+
+describe("buildPrePaintThemeScript", () => {
+    function runPrePaintScript() {
+        new Function(buildPrePaintThemeScript())();
+    }
+
+    it.each(["light", "dark", "system"] as const)(
+        "matches applyTheme/readTheme for %s",
+        (theme) => {
+            writeTheme(theme);
+            runPrePaintScript();
+            expect(currentTheme(document.documentElement)).toBe(readTheme());
+        },
+    );
+
+    it("falls back to system for invalid or unreadable storage", () => {
+        localStorage.setItem(THEME_STORAGE_KEY, "sepia");
+        runPrePaintScript();
+        expect(currentTheme(document.documentElement)).toBe("system");
+
+        const getItemSpy = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+            throw new DOMException("Blocked", "SecurityError");
+        });
+        try {
+            applyTheme(document.documentElement, "dark");
+            runPrePaintScript();
+            expect(currentTheme(document.documentElement)).toBe("system");
+        } finally {
+            getItemSpy.mockRestore();
+        }
+    });
+
+    it("carries live data-theme across astro:before-swap even when storage is empty", () => {
+        runPrePaintScript();
+        applyTheme(document.documentElement, "dark");
+
+        const newDocument = document.implementation.createHTMLDocument();
+        const event = new Event("astro:before-swap") as Event & { newDocument: Document };
+        event.newDocument = newDocument;
+        document.dispatchEvent(event);
+
+        expect(currentTheme(newDocument.documentElement)).toBe("dark");
     });
 });

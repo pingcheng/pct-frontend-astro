@@ -1,6 +1,3 @@
-/**
- * Common URLs used throughout the application
- */
 export const URLS = {
   WEBSITE: {
     BASE: "https://www.pingchengtech.com",

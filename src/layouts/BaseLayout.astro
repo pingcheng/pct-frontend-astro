@@ -3,7 +3,7 @@ import '@/styles/globals.css';
 import { ClientRouter } from 'astro:transitions';
 import type { TransitionDirectionalAnimations } from 'astro';
 import type { SEOProps } from '@/models/SEOProps';
-import { THEME_STORAGE_KEY } from '@/utils/theme';
+import { buildPrePaintThemeScript } from '@/utils/theme';
 
 type Props = SEOProps;
 
@@ -33,14 +33,11 @@ function gtag(){window.dataLayer.push(arguments);}
 window.gtag = gtag;
 gtag('js', new Date());
 gtag('config', ${JSON.stringify(gaMeasurementId)});
-// Client-side navigations don't reload the page, so report them explicitly.
 let isFirstPageLoad = true;
 document.addEventListener('astro:page-load', function () {
   if (isFirstPageLoad) { isFirstPageLoad = false; return; }
   gtag('event', 'page_view', { page_location: location.href, page_title: document.title });
 });
-// Load gtag.js once the page is idle so it doesn't compete with the content.
-// Calls made before then wait in dataLayer, so no page views are lost.
 function loadGtag() {
   var script = document.createElement('script');
   script.async = true;
@@ -56,28 +53,8 @@ else window.addEventListener('load', scheduleGtag, { once: true });
 `
   : '';
 
-// Must run before paint, so it is inlined rather than bundled. Mirrors src/utils/theme.ts.
-const themeScript = `
-(function () {
-  function apply(root, theme) {
-    if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
-    else delete root.dataset.theme;
-  }
-  var stored = null;
-  try { stored = localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)}); } catch (e) {}
-  apply(document.documentElement, stored);
-  if (window.__themeSwapWired) return;
-  window.__themeSwapWired = true;
-  // The live page holds the current choice, which may not have reached storage
-  // (storage can be blocked), so carry it over rather than rereading storage.
-  document.addEventListener('astro:before-swap', function (event) {
-    apply(event.newDocument.documentElement, document.documentElement.dataset.theme);
-  });
-})();
-`;
+const prePaintThemeScript = buildPrePaintThemeScript();
 
-// A quick fade out, then the new page settles in with a short rise.
-// The new page waits for the old one to be gone, so text from both never overlaps.
 const pageSwap = {
   old: { name: 'page-out', duration: '120ms', easing: 'cubic-bezier(0.4, 0, 1, 1)', fillMode: 'both' },
   new: { name: 'page-in', duration: '260ms', delay: '120ms', easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fillMode: 'both' },
@@ -103,34 +80,26 @@ const pageTransition: TransitionDirectionalAnimations = { forwards: pageSwap, ba
     {description && <meta name="description" content={description} />}
     {noindex && <meta name="robots" content="noindex" />}
 
-    {/* Open Graph */}
     {(ogTitle || title) && <meta property="og:title" content={ogTitle || title} />}
     {(ogDescription || description) && <meta property="og:description" content={ogDescription || description} />}
     {ogUrl && <meta property="og:url" content={ogUrl} />}
     <meta property="og:type" content={ogType} />
     {absoluteOgImage && <meta property="og:image" content={absoluteOgImage} />}
 
-    {/* Twitter */}
     <meta name="twitter:card" content={twitterCard} />
     {(twitterTitle || title) && <meta name="twitter:title" content={twitterTitle || title} />}
     {(twitterDescription || description) && <meta name="twitter:description" content={twitterDescription || description} />}
     {absoluteTwitterImage && <meta name="twitter:image" content={absoluteTwitterImage} />}
 
-    {/* Apply the stored theme before first paint, and carry it onto each page the router swaps in. */}
-    <script is:inline set:html={themeScript} />
+    <script is:inline set:html={prePaintThemeScript} />
 
     <slot name="head" />
     <ClientRouter />
     <script>
-      // Entrance animations are for the first visit only; later pages use the page transition.
       document.addEventListener('astro:before-swap', (event) => {
         event.newDocument.documentElement.dataset.navigated = '';
       });
 
-      // Shared elements (avatar, project titles) should only move between pages when they
-      // are on screen. One scrolled out of view would otherwise fly in from off-screen,
-      // e.g. the nav avatar dropping in from the top after clicking a post far down a list.
-      // Off-screen copies drop their name and simply fade with the page instead.
       const unnameOffscreen = () => {
         const viewportHeight = window.innerHeight;
         document.querySelectorAll<HTMLElement>('[style*="view-transition-name"]').forEach((el) => {
@@ -149,7 +118,6 @@ const pageTransition: TransitionDirectionalAnimations = { forwards: pageSwap, ba
   <body>
     <slot />
 
-    {/* Google Analytics */}
     {gaMeasurementId && (
       <script is:inline set:html={gaConfigScript} />
     )}

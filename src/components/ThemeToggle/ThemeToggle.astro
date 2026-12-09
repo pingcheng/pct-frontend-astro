@@ -1,6 +1,4 @@
 ---
-// Picks light, dark or the system theme. The choice is applied before paint
-// by the inline script in BaseLayout; this control only changes and stores it.
 const options = [
     { value: "light", label: "Light theme" },
     { value: "system", label: "System theme" },
@@ -82,11 +80,8 @@ const options = [
     import { applyTheme, currentTheme, isTheme, readTheme, THEME_STORAGE_KEY, writeTheme, type Theme } from "@/utils/theme";
 
     let cleanup: AbortController | undefined;
-    // The switch in progress, if any. Starting a new one skips the old one, so only
-    // the latest may clear the switching flag, and its target counts as the current theme.
-    let activeSwitch: { transition: ViewTransition; theme: Theme } | undefined;
+    let pendingThemeSwitch: { theme: Theme } | undefined;
 
-    /** Crossfades to the new theme where view transitions exist and motion is welcome; otherwise switches at once. */
     function switchTheme(theme: Theme, update: () => void) {
         const html = document.documentElement;
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -100,18 +95,17 @@ const options = [
             applyTheme(html, theme);
             update();
         });
-        const thisSwitch = { transition, theme };
-        activeSwitch = thisSwitch;
+        const nextSwitch = { theme };
+        pendingThemeSwitch = nextSwitch;
         transition.finished.finally(() => {
-            if (activeSwitch !== thisSwitch) return;
-            activeSwitch = undefined;
+            if (pendingThemeSwitch !== nextSwitch) return;
+            pendingThemeSwitch = undefined;
             delete html.dataset.themeSwitching;
         });
     }
 
-    /** The theme being shown, or the one a running crossfade is heading to. */
     function selectedTheme(): Theme {
-        return activeSwitch?.theme ?? currentTheme(document.documentElement);
+        return pendingThemeSwitch?.theme ?? currentTheme(document.documentElement);
     }
 
     function syncButtons(root: HTMLElement) {
@@ -137,7 +131,6 @@ const options = [
             switchTheme(value, () => syncButtons(root));
         }, { signal });
 
-        // Keep other open tabs in step with a choice made here.
         window.addEventListener("storage", (event) => {
             if (event.key !== THEME_STORAGE_KEY && event.key !== null) return;
             applyTheme(document.documentElement, readTheme());

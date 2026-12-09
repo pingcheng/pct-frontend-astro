@@ -4,14 +4,16 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
-// https://astro.build/config
 export default defineConfig({
   site: 'https://www.pingchengtech.com',
   output: 'static',
   integrations: [
     react(),
-    // The portfolio is kept live as an unlisted archive, so leave it out of the sitemap.
-    sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/portfolio') }),
+    sitemap({
+      filter: function excludeUnlistedPortfolioArchive(page) {
+        return !new URL(page).pathname.startsWith('/portfolio');
+      },
+    }),
   ],
   markdown: {
     shikiConfig: {
@@ -22,7 +24,6 @@ export default defineConfig({
       defaultColor: false,
     },
   },
-  // The CSS is small, so inlining it avoids render-blocking requests on first paint.
   build: {
     inlineStylesheets: 'always',
   },

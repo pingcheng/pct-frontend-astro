@@ -26,7 +26,6 @@ const {
 
 const fetchpriority = priority ? "high" : undefined;
 
-// The profile avatar animates, so swap in a still version for reduced motion.
 const isProfileAvatar = src === profile.avatarUrl;
 
 const initials = profile.fullName
@@ -36,7 +35,6 @@ const initials = profile.fullName
     .toUpperCase();
 ---
 
-<!-- The label sits behind the photo, so a failed image still shows something useful. -->
 <span
     class:list={["avatar", className]}
     style={{
@@ -65,7 +63,6 @@ const initials = profile.fullName
                     height={height}
                     decoding="async"
                     fetchpriority={fetchpriority}
-                    onerror="this.remove()"
                 />
             </picture>
         ) : (
@@ -76,7 +73,6 @@ const initials = profile.fullName
                 height={height}
                 decoding="async"
                 fetchpriority={fetchpriority}
-                onerror="this.remove()"
             />
         )
     }
@@ -110,3 +106,24 @@ const initials = profile.fullName
         border-radius: 50%;
     }
 </style>
+
+<script>
+    function removeBrokenAvatars() {
+        document.querySelectorAll<HTMLImageElement>(".avatar img").forEach((img) => {
+            if (img.complete && img.naturalWidth === 0) img.remove();
+        });
+    }
+
+    document.addEventListener(
+        "error",
+        (event) => {
+            if (event.target instanceof HTMLImageElement && event.target.closest(".avatar")) {
+                event.target.remove();
+            }
+        },
+        true,
+    );
+
+    removeBrokenAvatars();
+    document.addEventListener("astro:page-load", removeBrokenAvatars);
+</script>

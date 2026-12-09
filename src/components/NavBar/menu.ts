@@ -13,7 +13,6 @@ export function isActive(itemPath: string, currentPath: string): boolean {
         : normalized === item;
 }
 
-/** Pages that show the large profile photo themselves; elsewhere the nav carries a small one. */
 const portraitPages = ["/", "/about"];
 
 export function hasOwnPortrait(currentPath: string): boolean {

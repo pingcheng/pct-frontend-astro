@@ -41,7 +41,6 @@ describe('Static Pages Content', () => {
         expectTextContent('Ping Cheng');
         expectTextContent('Principal Engineer');
 
-        // Check layout presence
         expect(document.querySelector('nav')).toBeDefined();
         expect(document.querySelector('footer')).toBeDefined();
     });
@@ -59,7 +58,6 @@ describe('Static Pages Content', () => {
         );
         expect(getMetaContent('meta[name="twitter:title"]')).toBe('Ping Cheng');
 
-        // Canonical URL matches the sitemap entry verbatim
         const canonical = document.querySelector('link[rel="canonical"]');
         expect(canonical).not.toBeNull();
         expect(canonical?.getAttribute('href')).toBe('https://www.pingchengtech.com/');
@@ -73,7 +71,6 @@ describe('Static Pages Content', () => {
         expect(locations).toContain('https://www.pingchengtech.com/');
         expect(locations).not.toContain('https://www.pingchengtech.com');
 
-        // OG image should be an absolute URL
         const ogImage = getMetaContent('meta[property="og:image"]');
         expect(ogImage).toMatch(/^https?:\/\//);
 
@@ -108,7 +105,6 @@ describe('Static Pages Content', () => {
         loadHtml('index.html');
 
         const measurementId = configuredGaMeasurementId as string;
-        // gtag.js is injected after load, so it must not be in the initial HTML.
         const staticGaLoader = document.querySelector('script[src*="googletagmanager.com/gtag/js"]');
         const gaConfig = Array.from(document.querySelectorAll('script:not([src])')).find(
             (script) => script.textContent?.includes(measurementId),
@@ -144,7 +140,6 @@ describe('Static Pages Content', () => {
         );
         expect(getMetaContent('meta[property="og:type"]')).toBe('profile');
 
-        // Canonical URL
         const canonical = document.querySelector('link[rel="canonical"]');
         expect(canonical).not.toBeNull();
         expect(canonical?.getAttribute('href')).toBe('https://www.pingchengtech.com/about/');
@@ -184,16 +179,13 @@ describe('Static Pages Content', () => {
 
         expectTextContent('Portfolio');
 
-        // Ensure portfolio items are rendered by checking links pointing to portfolio details
         expect(document.querySelectorAll('a[href^="/portfolio/"]').length).toBeGreaterThan(0);
 
-        // The archive note points readers to the blog
         expect(document.querySelector('.archive-note')?.textContent?.trim()).toBe(
             'An archive of older work. For what I’m up to now, read the blog.',
         );
         expect(document.querySelector('.archive-note a[href="/blog/"]')).not.toBeNull();
 
-        // The portfolio is unlisted: no nav entry and kept out of search results
         expect(document.querySelector('nav[aria-label="Main navigation"] a[href^="/portfolio"]')).toBeNull();
         expect(getMetaContent('meta[name="robots"]')).toBe('noindex');
     });
@@ -204,13 +196,11 @@ describe('Static Pages Content', () => {
         expectTextContent('Friends');
         expectTextContent('Ken Chen');
 
-        // Friend links to external sites should exist
         const friendLinks = document.querySelectorAll(
             'a[href^="https://kenchen.info"]',
         );
         expect(friendLinks.length).toBeGreaterThan(0);
 
-        // External links should have rel="noopener noreferrer"
         const externalLinks = document.querySelectorAll('a[target="_blank"]');
         expect(externalLinks.length).toBeGreaterThan(0);
         for (const link of externalLinks) {
@@ -219,7 +209,6 @@ describe('Static Pages Content', () => {
             expect(rel).toContain('noreferrer');
         }
 
-        // The Friends page is reached from the footer, not the navbar
         const footerLink = document.querySelector('footer a[href="/friends/"]');
         expect(footerLink).not.toBeNull();
         expect(document.querySelector('nav a[href="/friends/"]')).toBeNull();
@@ -233,7 +222,6 @@ describe('Static Pages Content', () => {
             'https://www.pingchengtech.com/friends/',
         );
 
-        // Canonical URL
         const canonical = document.querySelector('link[rel="canonical"]');
         expect(canonical).not.toBeNull();
         expect(canonical?.getAttribute('href')).toBe(
@@ -264,14 +252,11 @@ describe('Static Pages Content', () => {
         expectTextContent('Empire CBS');
         expect(document.querySelector('h1')?.textContent).toContain('Empire CBS');
 
-        // Ensure specific details from the portfolio item are rendered
         expectTextContent('Backend & DevOps Developer');
         expectTextContent('Private project');
 
-        // The portfolio is unlisted, so no nav item is active here
         expect(document.querySelector('nav[aria-label="Main navigation"] a[href^="/portfolio"]')).toBeNull();
 
-        // External links should have rel="noopener noreferrer"
         const externalLinks = document.querySelectorAll('a[target="_blank"]');
         for (const link of externalLinks) {
             const rel = link.getAttribute('rel');
@@ -279,7 +264,6 @@ describe('Static Pages Content', () => {
             expect(rel).toContain('noreferrer');
         }
 
-        // OG image should be the portfolio cover image, not the default icon
         const ogImage = getMetaContent('meta[property="og:image"]');
         expect(ogImage).toBeDefined();
         expect(ogImage).not.toBe('https://www.pingchengtech.com/apple-icon.png');
@@ -302,7 +286,6 @@ describe('Self-hosted static deployment', () => {
             expect(image.origin).toBe('https://www.pingchengtech.com');
             expect(fs.existsSync(path.join(DIST_DIR, image.pathname))).toBe(true);
         }
-        // Noto Serif SC (the CJK display font) is the one asset allowed from Google Fonts.
         const googleFontUrls = (document.documentElement.innerHTML.match(/https?:\/\/fonts\.(googleapis|gstatic)\.com[^"'\s)<]*/g) ?? []).map((url) =>
             url.replaceAll('&amp;', '&'),
         );
@@ -340,7 +323,6 @@ describe('Self-hosted static deployment', () => {
         );
         expect(fs.readFileSync(path.join(DIST_DIR, 'sitemap-index.xml'), 'utf8')).toContain('sitemap-0.xml');
         const sitemap = fs.readFileSync(path.join(DIST_DIR, 'sitemap-0.xml'), 'utf8');
-        // The portfolio stays live but unlisted, so it is left out of the sitemap
         expect(sitemap).not.toContain('/portfolio');
         for (const page of ['', 'about/', 'blog/', 'friends/']) {
             expect(sitemap).toContain(`<loc>https://www.pingchengtech.com/${page}</loc>`);
