@@ -4,6 +4,7 @@ import FixedWidthLayout from "@/layouts/FixedWidthLayout.astro";
 import {
     containsCjk,
     formatPostDate,
+    postTitleTransition,
     readingMinutes,
     type BlogFrontmatter,
 } from "@/utils/blog";
@@ -60,7 +61,9 @@ const canonical = new URL("/blog/", Astro.site).href;
                             }
                         >
                             <a href={post.url?.replace(/\/*$/, "/")}>
-                                <span>{post.frontmatter.title}</span>
+                                <span style={post.url && postTitleTransition(post.url)}>
+                                    {post.frontmatter.title}
+                                </span>
                                 <MdArrowForward
                                     size={22}
                                     aria-hidden="true"

@@ -318,3 +318,26 @@ h2[id],
 h3[id] {
     scroll-margin-top: 32px;
 }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(.profile-links a, .contact-link, .back-link, .article-footer .studio-link, .footer-inner a, .article-body a) {
+        background-image: linear-gradient(currentColor, currentColor);
+        background-repeat: no-repeat;
+        background-position: right bottom var(--underline-inset, 6px);
+        background-size: 0 1px;
+        transition:
+            color var(--dur-fast) var(--ease-out),
+            background-size var(--dur-medium) var(--ease-out);
+    }
+    :is(.profile-links a, .contact-link, .back-link, .article-footer .studio-link, .footer-inner a, .article-body a):is(:hover, :focus-visible) {
+        background-position-x: left;
+        background-size: 100% 1px;
+    }
+    .article-body a {
+        --underline-inset: 0px;
+    }
+    .article-footer .studio-link,
+    .about-page .contact-link {
+        text-decoration: none;
+    }
+}

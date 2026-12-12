@@ -97,12 +97,14 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
                             <span class="note-greeting">Hello from</span>
                             Melbourne, Australia
                         </div>
-                        <svg class="postmark" viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                            <path d="M1 17q9-5 18 0t18 0t18 0M1 24q9-5 18 0t18 0t18 0M1 31q9-5 18 0t18 0t18 0" />
-                            <circle cx="72" cy="24" r="22" />
-                            <circle cx="72" cy="24" r="18" stroke-dasharray="2 2" />
-                            <path fill="currentColor" stroke="none" d="M62 18h3v-3h5v3h4v-3h5v3h3v8h-3v3h-3v3h-3v3h-2v-3h-3v-3h-3v-3h-3z" />
-                        </svg>
+                        <button type="button" class="postmark" aria-label="Stamp the postcard">
+                            <svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                <path d="M1 17q9-5 18 0t18 0t18 0M1 24q9-5 18 0t18 0t18 0M1 31q9-5 18 0t18 0t18 0" />
+                                <circle cx="72" cy="24" r="22" />
+                                <circle cx="72" cy="24" r="18" stroke-dasharray="2 2" />
+                                <path fill="currentColor" stroke="none" d="M62 18h3v-3h5v3h4v-3h5v3h3v8h-3v3h-3v3h-3v3h-2v-3h-3v-3h-3v-3h-3z" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -120,18 +122,37 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         const card = document.querySelector<HTMLElement>(".postcard-area");
         if (!card) return;
 
+        const stamp = card.querySelector("button.postmark");
+        stamp?.addEventListener("click", () => {
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            stamp.animate([
+                {},
+                { scale: 1.14, opacity: 0.25, offset: 0.4 },
+                { scale: 0.97, opacity: 1, offset: 0.7 },
+                {},
+            ], { duration: 380, easing: "ease-in-out" });
+        });
+
         card.addEventListener("pointermove", (event) => {
             if (!canTilt.matches || event.pointerType !== "mouse") return;
             const { left, top, width, height } = card.getBoundingClientRect();
             const x = (event.clientX - left) / width - 0.5;
             const y = (event.clientY - top) / height - 0.5;
+            card.style.setProperty("--light-x", `${(x + 0.5) * 100}%`);
+            card.style.setProperty("--light-y", `${(y + 0.5) * 100}%`);
+            card.style.setProperty("--shadow-x", `${-12 * x}px`);
+            card.style.setProperty("--shadow-y", `${21 - 8 * y}px`);
             card.style.setProperty(
                 "--tilt",
                 `perspective(1100px) translateY(-3px) rotateX(${-5 * y}deg) rotateY(${6 * x}deg)`,
             );
         });
 
-        const reset = () => card.style.removeProperty("--tilt");
+        const reset = () => {
+            for (const name of ["--tilt", "--shadow-x", "--shadow-y"]) {
+                card.style.removeProperty(name);
+            }
+        };
         card.addEventListener("pointerleave", reset);
         card.addEventListener("pointercancel", reset);
     });
@@ -250,10 +271,14 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
     }
     .postmark {
         margin-left: auto;
+        min-height: 44px;
         width: 24%;
         color: var(--color-accent);
         rotate: -10deg;
         opacity: 0.8;
+    }
+    .postmark:is(:hover, :focus-visible, :active) {
+        opacity: 1;
     }
     @keyframes settle-postcard {
         from {
@@ -265,7 +290,23 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
     @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
         .studio-vignette {
             transform: var(--tilt, none);
-            transition: transform 540ms var(--ease-out);
+            box-shadow: 0 3px 4px #281a0f0a,
+                var(--shadow-x, 0px) var(--shadow-y, 18px) 36px -14px #281a0f30;
+            transition: transform 540ms var(--ease-out), box-shadow 540ms var(--ease-out);
+        }
+        .studio-vignette::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(ellipse at var(--light-x, 50%) var(--light-y, 50%),
+                light-dark(#fff9e847, #ffedcc17), transparent 58%);
+            opacity: 0;
+            transition: opacity 360ms var(--ease-out);
+        }
+        .postcard-area:hover .studio-vignette::after {
+            opacity: 1;
         }
         .postcard-area:hover .studio-vignette {
             transition-duration: 240ms;

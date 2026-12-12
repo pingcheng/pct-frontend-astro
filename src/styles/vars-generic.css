@@ -28,12 +28,16 @@
 /*
  * Theme switch: one crossfade of the whole page (see ThemeToggle).
  * Page navigation names the nav, avatar and titles so they move on their
- * own; while switching themes everything fades together as a single
+ * own; while switching themes only the highlight moves outside the
  * snapshot instead, and element transitions are paused so the new theme is
  * captured at its final colours.
  */
 :root[data-theme-switching] {
     view-transition-name: root;
+}
+::view-transition-group(theme-highlight) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-out);
 }
 :root[data-theme-switching] *,
 :root[data-theme-switching] *::before,

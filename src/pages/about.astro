@@ -177,7 +177,7 @@ const breadcrumbItems = [
         </section>
 
         <section
-            class="about-section animate-fade-in animate-delay-200"
+            class="about-section"
             aria-labelledby="experience-title"
         >
             <div class="section-label">
@@ -186,7 +186,7 @@ const breadcrumbItems = [
             <div class="experience-list">
                 {
                     workExperiences.map(({ company, positions }) => (
-                        <article class="company">
+                        <article class="company animate-fade-in">
                             <div class="company-heading">
                                 <h3>{company.name.replace(" - ", " · ")}</h3>
                                 {company.linkedInUrl && (
@@ -425,10 +425,39 @@ const breadcrumbItems = [
         text-wrap: pretty;
     }
 
-    .company + .company {
-        margin-top: 28px;
-        padding-top: 28px;
-        border-top: 1px solid var(--color-border);
+    .company {
+        position: relative;
+        padding-left: 22px;
+    }
+    .company:not(:last-child) {
+        padding-bottom: 48px;
+    }
+    .company::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 11px;
+        width: 6px;
+        height: 6px;
+        background: var(--color-accent);
+    }
+    .company:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 23px;
+        bottom: -5px;
+        width: 1px;
+        background: var(--color-border);
+        transform-origin: top;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .company[data-scroll-entry="pending"]::after {
+            scale: 1 0;
+        }
+        .company[data-scroll-entry="entered"]::after {
+            transition: scale 640ms var(--ease-out) 90ms;
+        }
     }
 
     .company-heading {

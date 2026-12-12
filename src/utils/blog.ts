@@ -5,6 +5,14 @@ export interface BlogFrontmatter {
     topic: string;
 }
 
+export function postTitleTransition(path: string) {
+    const slug = path.split("/").filter(Boolean).pop();
+    return {
+        "view-transition-name": `post-title-${slug}`,
+        "view-transition-class": "morph morph-text",
+    };
+}
+
 export function formatPostDate(value: string): string {
     return new Intl.DateTimeFormat("en-AU", {
         day: "numeric",

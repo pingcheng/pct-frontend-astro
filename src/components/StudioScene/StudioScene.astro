@@ -12,8 +12,12 @@
         class="scene-cloud"
         fill="var(--scene-cloud)"
         d="M32 38h8v-4h12v4h8v4H32z"></path>
-    <path fill="var(--scene-sun)" d="M68 28h12v4h4v12h-4v4H68v-4h-4V32h4z"
+    <path class="scene-sun" fill="var(--scene-sun)" d="M68 28h12v4h4v12h-4v4H68v-4h-4V32h4z"
     ></path>
+    <g class="scene-night" fill="#fff1ce">
+        <path d="M70 28h6v4h-4v8h4v4h6v2h-4v2h-8v-4h-4V32h4z" />
+        <path d="M32 29h2v2h-2zM46 44h2v2h-2zM38 38h2v2h-2zM80 26h2v2h-2zM61 49h2v2h-2z" />
+    </g>
     <path
         fill="var(--scene-hill)"
         d="M24 76h8v-8h8v-8h12v8h8v8h8v-8h8v-8h12v30H24z"></path>
@@ -33,16 +37,19 @@
     <path fill="var(--scene-leaf)" d="M200 18h10v26h-10z"></path>
     <path fill="var(--scene-gold)" d="M212 26h8v18h-8z"></path>
     <path fill="var(--scene-paper)" d="M192 26h4v2h-4zM202 22h6v2h-6z"></path>
-    <path
-        fill="var(--scene-clay)"
-        d="M238 30h12v14h-12zM250 32h6v8h-6v-2h2v-4h-2z"></path>
-    <path fill="var(--scene-paper)" d="M240 30h8v2h-8z"></path>
-    <g fill="var(--scene-frame)">
-        <path class="scene-steam" d="M240 24h2v-4h-2v-4h2v4h2v4h-2v4h-2z"
-        ></path>
+    <g class="scene-coffee">
+        <rect x="232" y="12" width="28" height="32" fill="transparent" />
         <path
-            class="scene-steam scene-steam-late"
-            d="M246 24h2v-4h-2v-4h2v4h2v4h-2v4h-2z"></path>
+            fill="var(--scene-clay)"
+            d="M238 30h12v14h-12zM250 32h6v8h-6v-2h2v-4h-2z"></path>
+        <path fill="var(--scene-paper)" d="M240 30h8v2h-8z"></path>
+        <g fill="var(--scene-frame)">
+            <path class="scene-steam" d="M240 24h2v-4h-2v-4h2v4h2v4h-2v4h-2z"
+            ></path>
+            <path
+                class="scene-steam scene-steam-late"
+                d="M246 24h2v-4h-2v-4h2v4h2v4h-2v4h-2z"></path>
+        </g>
     </g>
 
     <path fill="var(--scene-desktop)" d="M20 136h248v8H20z"></path>
@@ -202,6 +209,28 @@
         width: 100%;
         height: auto;
     }
+    .studio-scene[data-time="dawn"] {
+        --scene-sky: light-dark(#f4dcc9, #644c50);
+        --scene-sun: #f4b478;
+        --scene-cloud: light-dark(#fff2da, #aa7974);
+    }
+    .studio-scene[data-time="dusk"] {
+        --scene-sky: light-dark(#eebc99, #664052);
+        --scene-cloud: light-dark(#ffe0bf, #be7971);
+        --scene-sun: #ffe09c;
+        --scene-hill: light-dark(#988770, #51424b);
+    }
+    .studio-scene:is([data-time="dawn"], [data-time="dusk"]) .scene-sun {
+        translate: 0 8px;
+    }
+    .studio-scene[data-time="night"] {
+        --scene-sky: #353c55;
+        --scene-hill: #515c68;
+    }
+    .studio-scene:not([data-time="night"]) .scene-night,
+    .studio-scene[data-time="night"] :is(.scene-cloud, .scene-sun) {
+        display: none;
+    }
     .scene-steam {
         opacity: 0;
     }
@@ -218,6 +247,14 @@
         }
         .scene-steam-late {
             animation-delay: -2s;
+        }
+        @media (hover: hover) {
+            .scene-coffee:hover .scene-steam {
+                animation-duration: 2.6s;
+            }
+            .scene-coffee:hover .scene-steam-late {
+                animation-delay: -1.3s;
+            }
         }
         .scene-cursor {
             animation: cursor-blink 1.6s step-end infinite;
@@ -348,3 +385,28 @@
         }
     }
 </style>
+
+<script>
+    const melbourneHour = new Intl.DateTimeFormat("en-AU", {
+        timeZone: "Australia/Melbourne",
+        hour: "numeric",
+        hourCycle: "h23",
+    });
+
+    document.addEventListener("astro:page-load", () => {
+        const scene = document.querySelector<SVGSVGElement>(".studio-scene");
+        if (!scene) return;
+
+        const updateSky = () => {
+            const hour = Number(melbourneHour.format(new Date()));
+            const time = hour < 5 || hour >= 20 ? "night"
+                : hour < 8 ? "dawn"
+                : hour < 17 ? "day" : "dusk";
+            scene.dataset.time = time;
+        };
+
+        updateSky();
+        const timer = window.setInterval(updateSky, 60_000);
+        document.addEventListener("astro:before-swap", () => clearInterval(timer), { once: true });
+    });
+</script>
