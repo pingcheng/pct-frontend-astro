@@ -88,25 +88,54 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
                     </a>
                 </div>
             </div>
-            <div class="studio-vignette">
-                <div class="scene-frame"><StudioScene /></div>
-                <div class="portrait-note">
-                    <Avatar width={88} height={88} transitionName="profile-avatar" priority />
-                    <div>
-                        <span class="note-greeting">Hello from</span>
-                        Melbourne, Australia
+            <div class="postcard-area">
+                <div class="studio-vignette">
+                    <div class="scene-frame"><StudioScene /></div>
+                    <div class="portrait-note">
+                        <Avatar width={88} height={88} transitionName="profile-avatar" priority />
+                        <div>
+                            <span class="note-greeting">Hello from</span>
+                            Melbourne, Australia
+                        </div>
+                        <svg class="postmark" viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                            <path d="M1 17q9-5 18 0t18 0t18 0M1 24q9-5 18 0t18 0t18 0M1 31q9-5 18 0t18 0t18 0" />
+                            <circle cx="72" cy="24" r="22" />
+                            <circle cx="72" cy="24" r="18" stroke-dasharray="2 2" />
+                            <path fill="currentColor" stroke="none" d="M62 18h3v-3h5v3h4v-3h5v3h3v8h-3v3h-3v3h-3v3h-2v-3h-3v-3h-3v-3h-3z" />
+                        </svg>
                     </div>
-                    <svg class="postmark" viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                        <path d="M1 17q9-5 18 0t18 0t18 0M1 24q9-5 18 0t18 0t18 0M1 31q9-5 18 0t18 0t18 0" />
-                        <circle cx="72" cy="24" r="22" />
-                        <circle cx="72" cy="24" r="18" stroke-dasharray="2 2" />
-                        <path fill="currentColor" stroke="none" d="M62 18h3v-3h5v3h4v-3h5v3h3v8h-3v3h-3v3h-3v3h-2v-3h-3v-3h-3v-3h-3z" />
-                    </svg>
                 </div>
             </div>
         </section>
     </main>
 </FixedWidthLayout>
+
+<script>
+    const canTilt = matchMedia(
+        "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+
+    document.addEventListener("astro:page-load", () => {
+        // Measure the stationary wrapper so tilting never shifts the pointer coordinates.
+        const card = document.querySelector<HTMLElement>(".postcard-area");
+        if (!card) return;
+
+        card.addEventListener("pointermove", (event) => {
+            if (!canTilt.matches || event.pointerType !== "mouse") return;
+            const { left, top, width, height } = card.getBoundingClientRect();
+            const x = (event.clientX - left) / width - 0.5;
+            const y = (event.clientY - top) / height - 0.5;
+            card.style.setProperty(
+                "--tilt",
+                `perspective(1100px) translateY(-3px) rotateX(${-5 * y}deg) rotateY(${6 * x}deg)`,
+            );
+        });
+
+        const reset = () => card.style.removeProperty("--tilt");
+        card.addEventListener("pointerleave", reset);
+        card.addEventListener("pointercancel", reset);
+    });
+</script>
 
 <style>
     .home-hero {
@@ -229,7 +258,17 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
     @keyframes settle-postcard {
         from {
             opacity: 0;
-            transform: translateY(12px) rotate(-1.8deg);
+            translate: 0 12px;
+            rotate: 0.2deg;
+        }
+    }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        .studio-vignette {
+            transform: var(--tilt, none);
+            transition: transform 540ms var(--ease-out);
+        }
+        .postcard-area:hover .studio-vignette {
+            transition-duration: 240ms;
         }
     }
     @keyframes ink-postmark {
@@ -303,9 +342,11 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         .hero-actions {
             margin-top: 22px;
         }
-        .studio-vignette {
+        .postcard-area {
             width: min(97%, 400px);
             justify-self: center;
+        }
+        .studio-vignette {
             padding: 10px;
         }
     }
