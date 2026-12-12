@@ -43,10 +43,11 @@
     width: 100%;
     max-width: 1160px;
     margin-inline: auto;
-    padding-inline: 48px;
+    padding-inline: var(--page-gutter);
 }
 
 :root {
+    --page-gutter: 48px;
     --font-body: "Allo", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
     --font-display: Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "Times New Roman", serif;
     interpolate-size: allow-keywords;
@@ -258,8 +259,8 @@ details[open]::details-content {
 }
 
 @media (max-width: 700px) {
-    .page-container {
-        padding-inline: 24px;
+    :root {
+        --page-gutter: clamp(16px, 15vw - 32px, 24px);
     }
 }
 @media (prefers-reduced-motion: reduce) {

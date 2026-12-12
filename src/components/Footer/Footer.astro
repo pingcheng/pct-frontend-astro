@@ -22,8 +22,15 @@ import { profile } from "@/data/profile";
         padding: 26px 0 32px;
         border-top: 1px solid var(--color-border);
         color: var(--color-text-secondary);
-        font-size: 11px;
+        font-size: 12px;
         font-family: var(--font-code);
+    }
+    @media (max-width: 480px) {
+        .footer-inner {
+            gap: 4px 16px;
+            padding-block: 18px;
+            font-size: 11px;
+        }
     }
     .heart {
         color: var(--color-accent);
