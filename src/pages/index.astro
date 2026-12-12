@@ -88,7 +88,7 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
                     </a>
                 </div>
             </div>
-            <div class="studio-vignette animate-fade-in" style="--entrance-delay: 100ms">
+            <div class="studio-vignette">
                 <div class="scene-frame"><StudioScene /></div>
                 <div class="portrait-note">
                     <Avatar width={88} height={88} transitionName="profile-avatar" priority />
@@ -164,7 +164,9 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         text-decoration: none;
         font-size: 15px;
     }
-    .studio-link:hover {
+    .studio-link:hover,
+    .studio-link:focus-visible {
+        color: var(--color-bg);
         background: var(--color-text);
     }
     .hero-actions a[aria-label] {
@@ -223,6 +225,38 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         color: var(--color-accent);
         rotate: -10deg;
         opacity: 0.8;
+    }
+    @keyframes settle-postcard {
+        from {
+            opacity: 0;
+            transform: translateY(12px) rotate(-1.8deg);
+        }
+    }
+    @keyframes ink-postmark {
+        from {
+            opacity: 0;
+            scale: 1.14;
+        }
+        65% {
+            opacity: 0.9;
+            scale: 0.985;
+        }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        :global(html:not([data-navigated])) .studio-vignette {
+            animation: settle-postcard 640ms var(--ease-out) 100ms backwards;
+        }
+        :global(html:not([data-navigated])) .postmark {
+            animation: ink-postmark 300ms ease-in-out 440ms backwards;
+        }
+        .studio-link {
+            transition:
+                background-color var(--dur-fast) var(--ease-out),
+                scale var(--dur-medium) var(--ease-out);
+        }
+        .studio-link:active {
+            scale: 0.97;
+        }
     }
     @media (max-width: 700px), (max-height: 640px) {
         .home-hero {

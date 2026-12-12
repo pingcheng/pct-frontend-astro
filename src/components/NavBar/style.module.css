@@ -51,8 +51,7 @@
     font-size: 13px;
     font-family: var(--font-code);
 }
-.navItem::before {
-    content: "";
+.marker {
     width: 5px;
     height: 5px;
     background: transparent;
@@ -62,8 +61,20 @@
 .navItem.active {
     color: var(--color-text);
 }
-.navItem.active::before {
+.navItem.active .marker {
     background: var(--color-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .desktopMenu .active .marker {
+        view-transition-name: nav-marker;
+    }
+    .mobileLinks .navItem {
+        translate: 0 -5px;
+        transition: translate var(--dur-medium) var(--ease-out);
+    }
+    .navBarRoot[data-open] .mobileLinks .navItem {
+        translate: 0 0;
+    }
 }
 .navItem:focus-visible {
     outline: 2px solid var(--color-accent);

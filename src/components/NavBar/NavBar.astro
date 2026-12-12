@@ -62,6 +62,7 @@ const showAvatar = !hasOwnPortrait(currentPath);
                             class:list={[styles.navItem, { [styles.active]: item.active }]}
                             aria-current={item.active ? "page" : undefined}
                         >
+                            <span class={styles.marker} aria-hidden="true"></span>
                             {item.label}
                         </a>
                     ))
@@ -110,6 +111,7 @@ const showAvatar = !hasOwnPortrait(currentPath);
                             class:list={[styles.navItem, { [styles.active]: item.active }]}
                             aria-current={item.active ? "page" : undefined}
                         >
+                            <span class={styles.marker} aria-hidden="true"></span>
                             {item.label}
                         </a>
                     ))

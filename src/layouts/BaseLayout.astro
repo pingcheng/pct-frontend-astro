@@ -100,6 +100,29 @@ const pageTransition: TransitionDirectionalAnimations = { forwards: pageSwap, ba
         event.newDocument.documentElement.dataset.navigated = '';
       });
 
+      // Leave visible content to the initial entrance or the page transition.
+      let entrances: IntersectionObserver | undefined;
+      document.addEventListener('astro:page-load', () => {
+        entrances?.disconnect();
+        if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const belowFold = Array.from(document.querySelectorAll('main .animate-fade-in'))
+          .filter((element) => element.getBoundingClientRect().top >= window.innerHeight);
+        if (!belowFold.length) return;
+
+        entrances = new IntersectionObserver((entries, observer) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            observer.unobserve(entry.target);
+            entry.target.setAttribute('data-scroll-entry', 'entered');
+          }
+        });
+        for (const element of belowFold) {
+          element.setAttribute('data-scroll-entry', 'pending');
+          entrances.observe(element);
+        }
+      });
+
       const unnameOffscreen = () => {
         const viewportHeight = window.innerHeight;
         document.querySelectorAll<HTMLElement>('[style*="view-transition-name"]').forEach((el) => {
