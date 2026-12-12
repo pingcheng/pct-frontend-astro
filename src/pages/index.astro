@@ -1,4 +1,5 @@
 ---
+import { FaGithub, FaLinkedin } from "react-icons/fa";
 import FixedWidthLayout from "@/layouts/FixedWidthLayout.astro";
 import StudioScene from "@/components/StudioScene/StudioScene.astro";
 import Avatar from "@/components/Avatar/Avatar.astro";
@@ -72,163 +73,193 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
                     agents, building personal tools, and tinkering with everyday
                     life.
                 </p>
-                <a href="/about/" class="studio-link"
-                    ><span class="hero-link-label">More about me</span>
-                    <span aria-hidden="true">→</span></a
-                >
-            </div>
-            <div
-                class="studio-vignette animate-fade-in"
-                style="--entrance-delay: 100ms"
-            >
-                <div class="portrait-note">
-                    <Avatar width={72} height={72} transitionName="profile-avatar" priority />
-                    <div>
-                        <span class="note-greeting">Hello from</span><span
-                            class="note-location">Melbourne, Australia</span
-                        >
-                    </div>
+                <div class="hero-actions">
+                    <a href="/about/" class="studio-link">
+                        More about me <span aria-hidden="true">→</span>
+                    </a>
+                    <a href={socialUrls.github} aria-label="GitHub" title="GitHub">
+                        <FaGithub size={21} aria-hidden="true" />
+                    </a>
+                    <a href={socialUrls.linkedin} aria-label="LinkedIn" title="LinkedIn">
+                        <FaLinkedin size={20} aria-hidden="true" />
+                    </a>
                 </div>
+            </div>
+            <div class="studio-vignette animate-fade-in" style="--entrance-delay: 100ms">
                 <div class="scene-frame"><StudioScene /></div>
+                <div class="portrait-note">
+                    <Avatar width={88} height={88} transitionName="profile-avatar" priority />
+                    <div>
+                        <span class="note-greeting">Hello from</span>
+                        Melbourne, Australia
+                    </div>
+                    <svg class="postmark" viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M1 17q9-5 18 0t18 0t18 0M1 24q9-5 18 0t18 0t18 0M1 31q9-5 18 0t18 0t18 0" />
+                        <circle cx="72" cy="24" r="22" />
+                        <circle cx="72" cy="24" r="18" stroke-dasharray="2 2" />
+                        <path fill="currentColor" stroke="none" d="M62 18h3v-3h5v3h4v-3h5v3h3v8h-3v3h-3v3h-3v3h-2v-3h-3v-3h-3v-3h-3z" />
+                    </svg>
+                </div>
             </div>
         </section>
     </main>
 </FixedWidthLayout>
 
 <style>
-    .home-page {
-        padding-top: var(--page-space);
-    }
     .home-hero {
         display: grid;
-        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
         align-items: center;
-        gap: 60px;
-        padding-bottom: 76px;
+        gap: 6%;
+        min-height: calc(100svh - 199px);
+        padding-block: clamp(72px, 10vh, 128px);
+    }
+    .hero-copy {
+        container-type: inline-size;
     }
     h1 {
         font-family: var(--font-display);
         font-weight: 400;
-        font-size: clamp(60px, 7.3vw, 88px);
-        letter-spacing: -0.065em;
-        line-height: 1.05;
+        font-size: min(19cqi, 104px);
+        letter-spacing: -0.06em;
+        line-height: 1.08;
     }
     h1 > span:first-child {
         display: block;
-        margin-bottom: 8px;
-        font-family: var(--font-body);
-        font-size: 26px;
-        font-weight: 400;
+        margin-bottom: 10px;
+        font-size: 28px;
+        font-style: italic;
         letter-spacing: -0.02em;
-        line-height: 1.4;
+        color: var(--color-accent);
     }
     .name-period {
         color: var(--color-accent);
     }
     .hero-intro {
-        max-width: 40ch;
-        margin-top: 28px;
-        font-size: 20px;
+        max-width: 38ch;
+        margin-top: 24px;
+        font-size: clamp(18px, 1.7vw, 21px);
         line-height: 1.6;
         letter-spacing: -0.01em;
+        color: color-mix(in srgb, var(--color-text) 65%, var(--color-text-secondary));
+        text-wrap: pretty;
     }
-    .hero-copy > a {
-        margin-top: 20px;
-        text-decoration-line: none;
-    }
-    .hero-link-label {
-        text-decoration: underline;
-        text-decoration-color: inherit;
-    }
-    .studio-vignette {
-        padding-top: 34px;
-    }
-    .portrait-note {
+    .hero-actions {
         display: flex;
         align-items: center;
-        gap: 16px;
-        margin: 0 0 18px 22px;
+        margin-top: 32px;
     }
-    .portrait-note :global(img) {
+    .studio-link {
+        padding: 0 20px;
+        margin-right: 16px;
+        background: var(--color-accent);
+        color: var(--color-bg);
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 15px;
+    }
+    .studio-link:hover {
+        background: var(--color-text);
+    }
+    .hero-actions a[aria-label] {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+    }
+    .studio-vignette {
+        position: relative;
+        padding: 12px;
+        background: light-dark(#fffdf7, #302b27);
         border: 1px solid var(--color-border);
+        border-radius: 5px;
+        box-shadow: 0 3px 4px #281a0f0a, 0 18px 36px -14px #281a0f30;
+        rotate: 2deg;
     }
-    .note-greeting,
-    .note-location {
-        display: block;
-        font-size: 12px;
-    }
-    .note-greeting {
-        color: var(--color-text-secondary);
-    }
-    .note-location {
-        margin-top: 2px;
-        font-weight: 500;
+    .studio-vignette::before {
+        content: "";
+        position: absolute;
+        top: -11px;
+        left: 34%;
+        width: 32%;
+        height: 32px;
+        rotate: -6deg;
+        background: repeating-linear-gradient(110deg, #fff2 0 2px, transparent 2px 6px),
+            light-dark(#dec699b8, #99734599);
     }
     .scene-frame {
-        padding: 18px 10px 14px;
-        background: var(--color-card);
-        clip-path: polygon(
-            8px 0,
-            calc(100% - 8px) 0,
-            calc(100% - 8px) 8px,
-            100% 8px,
-            100% calc(100% - 8px),
-            calc(100% - 8px) calc(100% - 8px),
-            calc(100% - 8px) 100%,
-            8px 100%,
-            8px calc(100% - 8px),
-            0 calc(100% - 8px),
-            0 8px,
-            8px 8px
-        );
+        padding: 12px 6px;
+        background: radial-gradient(var(--color-border) 0.8px, transparent 1px) center / 14px 14px,
+            var(--color-card);
+    }
+    .portrait-note {
+        container-type: inline-size;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 3% 4px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+    .portrait-note :global(.avatar) {
+        flex: none;
+        max-width: 28cqi;
+        max-height: 28cqi;
+    }
+    .note-greeting {
+        display: block;
+        font: italic 16px/1.3 var(--font-display);
+        color: var(--color-text-secondary);
+    }
+    .postmark {
+        margin-left: auto;
+        width: 24%;
+        color: var(--color-accent);
+        rotate: -10deg;
+        opacity: 0.8;
     }
     @media (max-width: 900px) {
-        .home-hero {
-            gap: 32px;
-        }
-        .hero-intro {
-            font-size: 18px;
-        }
         .portrait-note {
-            margin-left: 0;
-            gap: 10px;
-        }
-        .note-location {
-            font-size: 11px;
+            font-size: 12px;
+            padding-inline: 0;
+            gap: 8px;
         }
     }
     @media (max-width: 700px) {
-        .home-page {
-            padding-top: 42px;
-        }
         .home-hero {
-            grid-template-columns: 1fr;
-            gap: 32px;
-            padding-bottom: 40px;
+            grid-template-columns: minmax(0, 1fr);
+            min-height: auto;
+            gap: 52px;
+            padding-block: 44px 56px;
         }
         h1 {
-            font-size: clamp(60px, 12vw, 78px);
+            font-size: min(19cqi, 82px);
         }
         h1 > span:first-child {
             font-size: 23px;
         }
         .hero-intro {
-            font-size: 20px;
+            margin-top: 18px;
+        }
+        .hero-actions {
+            margin-top: 22px;
         }
         .studio-vignette {
-            max-width: 350px;
-            width: 100%;
+            width: min(97%, 400px);
             justify-self: center;
-            padding-top: 0;
+            padding: 10px;
         }
-        .portrait-note {
-            margin-left: 12px;
+    }
+    @media (701px <= width <= 760px), (max-width: 360px) {
+        .postmark {
+            width: 18%;
         }
-        .note-location {
-            font-size: 12px;
-        }
-        .scene-frame {
-            padding-inline: 20px;
+    }
+    @media (max-width: 360px) {
+        .studio-link {
+            padding-inline: 12px;
+            margin-right: 6px;
+            font-size: 14px;
         }
     }
 </style>
