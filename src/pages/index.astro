@@ -64,6 +64,9 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
     <main class="home-page">
         <section class="home-hero" aria-labelledby="home-title">
             <div class="hero-copy animate-fade-in">
+                <div class="intro-portrait">
+                    <Avatar width={72} height={72} transitionName="profile-avatar" priority />
+                </div>
                 <h1 id="home-title">
                     <span>Hey, I’m</span>
                     {profile.fullName}<span class="name-period">.</span>
@@ -116,6 +119,9 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
     }
     .hero-copy {
         container-type: inline-size;
+    }
+    .intro-portrait {
+        display: none;
     }
     h1 {
         font-family: var(--font-display);
@@ -218,6 +224,25 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         rotate: -10deg;
         opacity: 0.8;
     }
+    @media (max-width: 700px), (max-height: 640px) {
+        .home-hero {
+            padding-top: clamp(16px, 5svh, 44px);
+            align-items: start;
+        }
+        .intro-portrait {
+            display: flex;
+            float: left;
+            margin-right: 16px;
+        }
+        h1 > span:first-child {
+            display: flex;
+            align-items: center;
+            min-height: 72px;
+        }
+        .portrait-note :global(.avatar) {
+            display: none;
+        }
+    }
     @media (max-width: 900px) {
         .portrait-note {
             font-size: 12px;
@@ -230,7 +255,7 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
             grid-template-columns: minmax(0, 1fr);
             min-height: auto;
             gap: 52px;
-            padding-block: 44px 56px;
+            padding-bottom: 56px;
         }
         h1 {
             font-size: min(19cqi, 82px);
