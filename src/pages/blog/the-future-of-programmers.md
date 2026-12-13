@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/BlogPostLayout.astro
-title: 关于程序员这个职业的现状与未来
+title: 当写代码不再稀缺：关于程序员的一点碎碎念
 publishedAt: "2026-12-13"
 topic: Software careers
 ---
