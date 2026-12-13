@@ -285,6 +285,9 @@ describe('Self-hosted static deployment', () => {
             const image = new URL(getMetaContent(selector) ?? '');
             expect(image.origin).toBe('https://www.pingchengtech.com');
             expect(fs.existsSync(path.join(DIST_DIR, image.pathname))).toBe(true);
+            if (image.pathname === '/apple-icon.png') {
+                expect(getMetaContent('meta[name="twitter:card"]')).toBe('summary');
+            }
         }
         const googleFontUrls = (document.documentElement.innerHTML.match(/https?:\/\/fonts\.(googleapis|gstatic)\.com[^"'\s)<]*/g) ?? []).map((url) =>
             url.replaceAll('&amp;', '&'),
