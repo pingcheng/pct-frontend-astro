@@ -27,23 +27,29 @@ describe("Blog static output", () => {
             "Sample post",
         );
         const entries = document.querySelectorAll("main .post-entry");
-        expect(entries).toHaveLength(4);
+        expect(entries).toHaveLength(5);
         expect(entries[0].querySelector("h2 a")?.getAttribute("href")).toBe(
-            "/blog/deleting-my-agent-instructions/",
+            "/blog/the-future-of-programmers/",
         );
         expect(entries[0].querySelector("time")?.getAttribute("datetime")).toBe(
-            "2026-12-09",
+            "2026-12-13",
         );
         expect(entries[1].querySelector("h2 a")?.getAttribute("href")).toBe(
-            "/blog/family-bot-team/",
+            "/blog/deleting-my-agent-instructions/",
         );
         expect(entries[1].querySelector("time")?.getAttribute("datetime")).toBe(
-            "2026-11-20",
+            "2026-12-09",
         );
         expect(entries[2].querySelector("h2 a")?.getAttribute("href")).toBe(
-            "/blog/charging-my-tesla-on-spare-solar/",
+            "/blog/family-bot-team/",
         );
         expect(entries[2].querySelector("time")?.getAttribute("datetime")).toBe(
+            "2026-11-20",
+        );
+        expect(entries[3].querySelector("h2 a")?.getAttribute("href")).toBe(
+            "/blog/charging-my-tesla-on-spare-solar/",
+        );
+        expect(entries[3].querySelector("time")?.getAttribute("datetime")).toBe(
             "2026-11-16",
         );
         expect(document.querySelector("main")?.textContent).toContain(
