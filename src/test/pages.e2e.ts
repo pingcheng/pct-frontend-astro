@@ -45,6 +45,21 @@ describe('Static Pages Content', () => {
         expect(document.querySelector('footer')).toBeDefined();
     });
 
+    it('should list the three most recent posts on the Home page, newest first', () => {
+        loadHtml('index.html');
+        const dates = Array.from(document.querySelectorAll('.recent-posts time')).map(
+            (time) => time.getAttribute('datetime') ?? '',
+        );
+        expect(dates).toHaveLength(3);
+        expect(dates).toEqual([...dates].sort().reverse());
+
+        for (const link of document.querySelectorAll('.recent-posts a')) {
+            const href = link.getAttribute('href') ?? '';
+            expect(href).toMatch(/^\/blog\/[^/]+\/$/);
+            expect(fs.existsSync(path.join(DIST_DIR, href, 'index.html'))).toBe(true);
+        }
+    });
+
     it('should include homepage SEO metadata and structured data', () => {
         loadHtml('index.html');
 

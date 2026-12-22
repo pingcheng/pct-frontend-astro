@@ -1,3 +1,21 @@
+---
+const LAMP = { x: 72, y: 114 };
+const DESK_TOP = 136;
+const PIXEL = 4;
+
+/** A stepped circle of light around the lamp, cut off where the desk begins. */
+function lampHalo(radius: number): string {
+    let path = "";
+    for (let y = -radius; y < radius && LAMP.y + y < DESK_TOP; y += PIXEL) {
+        const reach = Math.sqrt(radius ** 2 - (y + PIXEL / 2) ** 2);
+        const half = Math.round(reach / PIXEL) * PIXEL;
+        const height = Math.min(PIXEL, DESK_TOP - LAMP.y - y);
+        path += `M${LAMP.x - half} ${LAMP.y + y}h${half * 2}v${height}h${-half * 2}z`;
+    }
+    return path;
+}
+---
+
 <svg
     class="studio-scene"
     viewBox="0 0 288 196"
@@ -6,6 +24,17 @@
     aria-hidden="true"
     focusable="false"
 >
+    <g class="scene-lamplight" fill="var(--scene-lamplight)">
+        <path d={lampHalo(68)} opacity=".07"></path>
+        <path d={lampHalo(48)} opacity=".1"></path>
+        <path d={lampHalo(28)} opacity=".18"></path>
+    </g>
+    <g class="scene-sunlight" fill="var(--scene-sunlight)">
+        <path
+            d="M128 20h24v4h-2v4h-2v4h-2v4h-24v-4h2v-4h2v-4h2zM156 20h24v4h-2v4h-2v4h-2v4h-24v-4h2v-4h2v-4h2zM118 40h24v4h-2v4h-2v4h-2v4h-24v-4h2v-4h2v-4h2zM146 40h24v4h-2v4h-2v4h-2v4h-24v-4h2v-4h2v-4h2z"
+        ></path>
+    </g>
+
     <path fill="var(--scene-frame)" d="M22 16h68v4h4v76H18V20h4z"></path>
     <path fill="var(--scene-sky)" d="M24 22h64v68H24z"></path>
     <path
@@ -53,6 +82,19 @@
     </g>
 
     <path fill="var(--scene-desktop)" d="M20 136h248v8H20z"></path>
+    <path
+        fill="var(--scene-lamplight)"
+        opacity=".38"
+        d="M40 136h64v2H40zM48 138h48v2H48z"></path>
+    <g class="scene-lamp" data-lamp>
+        <rect x="52" y="100" width="40" height="40" fill="transparent" />
+        <path fill="var(--scene-lamp-stem)" d="M70 118h4v16h-4zM64 134h16v4H64z"
+        ></path>
+        <path
+            fill="var(--scene-lamp-shade)"
+            d="M64 104h16v2h4v4h2v8H58v-8h2v-4h4z"></path>
+        <path fill="var(--scene-lamp-rim)" d="M58 116h28v2H58z"></path>
+    </g>
     <g transform="translate(10 0)">
         <path fill="var(--scene-aluminium)" d="M120 114h20v20h-20z"></path>
         <path fill="var(--scene-aluminium-top)" d="M118 134h24v2h-24z"></path>
@@ -205,6 +247,11 @@
         --scene-grok: light-dark(#252824, #18181a);
         --scene-eyes: #292a24;
         --scene-face: #fbf2dd;
+        --scene-lamplight: light-dark(transparent, #ffbd73);
+        --scene-lamp-shade: light-dark(#cfa968, #ffdf9f);
+        --scene-lamp-rim: light-dark(#b58f52, #fff3d3);
+        --scene-lamp-stem: light-dark(#6d6250, #8d7c66);
+        --scene-sunlight: light-dark(#fffaeb, transparent);
         display: block;
         width: 100%;
         height: auto;
@@ -213,12 +260,14 @@
         --scene-sky: light-dark(#f4dcc9, #644c50);
         --scene-sun: #f4b478;
         --scene-cloud: light-dark(#fff2da, #aa7974);
+        --scene-sunlight: light-dark(#fbe0c8, transparent);
     }
     .studio-scene[data-time="dusk"] {
         --scene-sky: light-dark(#eebc99, #664052);
         --scene-cloud: light-dark(#ffe0bf, #be7971);
         --scene-sun: #ffe09c;
         --scene-hill: light-dark(#988770, #51424b);
+        --scene-sunlight: light-dark(#f8d3a6, transparent);
     }
     .studio-scene:is([data-time="dawn"], [data-time="dusk"]) .scene-sun {
         translate: 0 8px;
@@ -226,10 +275,17 @@
     .studio-scene[data-time="night"] {
         --scene-sky: #353c55;
         --scene-hill: #515c68;
+        --scene-lamplight: light-dark(#ffc56f, #ffbd73);
+        --scene-lamp-shade: light-dark(#ffd689, #ffdf9f);
+        --scene-lamp-rim: light-dark(#fff0c4, #fff3d3);
+        --scene-sunlight: transparent;
     }
     .studio-scene:not([data-time="night"]) .scene-night,
     .studio-scene[data-time="night"] :is(.scene-cloud, .scene-sun) {
         display: none;
+    }
+    .scene-lamp {
+        cursor: pointer;
     }
     .scene-steam {
         opacity: 0;
@@ -392,21 +448,44 @@
         hour: "numeric",
         hourCycle: "h23",
     });
+    const melbourneClock = new Intl.DateTimeFormat("en-AU", {
+        timeZone: "Australia/Melbourne",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+    });
+    const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 
-    document.addEventListener("astro:page-load", () => {
+    function setupScene() {
         const scene = document.querySelector<SVGSVGElement>(".studio-scene");
         if (!scene) return;
 
-        const updateSky = () => {
-            const hour = Number(melbourneHour.format(new Date()));
-            const time = hour < 5 || hour >= 20 ? "night"
+        // A shortcut for the theme buttons in the nav, which stay the accessible control.
+        scene.querySelector("[data-lamp]")?.addEventListener("click", () => {
+            const theme = document.documentElement.dataset.theme;
+            const isDark = theme ? theme === "dark" : prefersDark.matches;
+            document.querySelector<HTMLButtonElement>(
+                `[data-theme-value="${isDark ? "light" : "dark"}"]`,
+            )?.click();
+        });
+
+        const clock = document.querySelector("[data-studio-clock]");
+        let timer: number;
+        const updateTime = () => {
+            const now = new Date();
+            const hour = Number(melbourneHour.format(now));
+            scene.dataset.time = hour < 5 || hour >= 20 ? "night"
                 : hour < 8 ? "dawn"
                 : hour < 17 ? "day" : "dusk";
-            scene.dataset.time = time;
+            if (clock) clock.textContent = melbourneClock.format(now);
+            timer = window.setTimeout(updateTime, 60_000 - (now.getTime() % 60_000));
         };
 
-        updateSky();
-        const timer = window.setInterval(updateSky, 60_000);
-        document.addEventListener("astro:before-swap", () => clearInterval(timer), { once: true });
-    });
+        updateTime();
+        document.addEventListener("astro:before-swap", () => clearTimeout(timer), { once: true });
+    }
+
+    // Set the time before the scene is first seen, so night never starts as day.
+    setupScene();
+    document.addEventListener("astro:after-swap", setupScene);
 </script>

@@ -98,10 +98,6 @@ const nextPost =
 
 <style>
     @keyframes reading-progress {
-        from { scale: 0 1; }
-        to { scale: 1 1; }
-    }
-    @keyframes reading-progress-vertical {
         from { scale: 1 0; }
         to { scale: 1 1; }
     }
@@ -110,43 +106,32 @@ const nextPost =
             article {
                 view-timeline-name: --reading;
             }
-            article::before {
+            /* Beside the text, clear of images that run 32px past the column. */
+            article::before,
+            article::after {
                 content: "";
                 position: fixed;
-                inset: 0 0 auto;
+                inset: 50% auto auto max(min(12px, var(--page-gutter) / 2), 50% - 22rem - 56px);
                 z-index: 30;
+                translate: -50% -50%;
+                width: 2px;
+                height: clamp(48px, 10svh, 88px);
+                border-radius: 2px;
                 pointer-events: none;
-                height: 2px;
+            }
+            article::after {
+                background: var(--color-text);
+                opacity: 0.09;
+            }
+            article::before {
                 background: var(--color-accent);
-                transform-origin: left;
+                opacity: 0.55;
+                transform-origin: top;
                 animation-name: reading-progress;
                 animation-timing-function: linear;
                 animation-fill-mode: both;
                 animation-timeline: --reading;
                 animation-range: contain;
-            }
-            /* Keep the indicator clear of translucent mobile browser bars. */
-            @media (max-width: 700px), (pointer: coarse) {
-                article::before,
-                article::after {
-                    content: "";
-                    position: fixed;
-                    inset: 50% auto auto min(12px, var(--page-gutter) / 2);
-                    translate: -50% -50%;
-                    width: 2px;
-                    height: clamp(48px, 10svh, 88px);
-                    border-radius: 2px;
-                    pointer-events: none;
-                }
-                article::after {
-                    background: var(--color-text);
-                    opacity: 0.09;
-                }
-                article::before {
-                    transform-origin: top;
-                    animation-name: reading-progress-vertical;
-                    opacity: 0.55;
-                }
             }
         }
     }

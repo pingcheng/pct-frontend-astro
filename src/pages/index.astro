@@ -1,4 +1,5 @@
 ---
+import type { MarkdownInstance } from "astro";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import FixedWidthLayout from "@/layouts/FixedWidthLayout.astro";
 import StudioScene from "@/components/StudioScene/StudioScene.astro";
@@ -6,6 +7,43 @@ import Avatar from "@/components/Avatar/Avatar.astro";
 import StructuredData from "@/components/StructuredData/StructuredData.astro";
 import { profile, socialUrls } from "@/data/profile";
 import { URLS } from "@/constants/urls";
+import {
+    containsCjk,
+    formatPostDate,
+    postTitleTransition,
+    type BlogFrontmatter,
+} from "@/utils/blog";
+
+const recentPosts = Object.values(
+    import.meta.glob<MarkdownInstance<BlogFrontmatter>>("./blog/*.md", {
+        eager: true,
+    }),
+)
+    .sort(
+        (a, b) =>
+            Date.parse(b.frontmatter.publishedAt) -
+            Date.parse(a.frontmatter.publishedAt),
+    )
+    .slice(0, 3);
+
+/** x, y, rotation and scale of each leaf shadow along the two branches. */
+const gumLeaves = [
+    [462, 38, 20, 0.85],
+    [430, 54, 6, 1],
+    [396, 74, 30, 0.9],
+    [364, 98, 12, 1.1],
+    [334, 124, 34, 0.95],
+    [304, 154, 16, 1.1],
+    [276, 188, 38, 0.9],
+    [252, 226, 18, 1.05],
+    [232, 262, 32, 0.9],
+    [222, 290, 6, 1],
+    [450, 390, 24, 0.8],
+    [412, 404, 4, 0.95],
+    [374, 426, 30, 0.85],
+    [340, 450, 14, 1],
+    [316, 470, 36, 0.85],
+];
 
 const roleDescription = `${profile.currentRole} at ${profile.company}`;
 ---
@@ -62,6 +100,25 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
     />
 
     <main class="home-page">
+        <div class="window-light" aria-hidden="true">
+            <div class="light-panes">
+                <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <filter id="soft-shadow"><feGaussianBlur stdDeviation="3.2" /></filter>
+                        <path id="gum-leaf" d="M0 0C14 12 22 44 10 96C-8 62-12 26 0 0Z" />
+                    </defs>
+                    <g filter="url(#soft-shadow)" fill="var(--color-bg)">
+                        <g fill="none" stroke="var(--color-bg)" stroke-width="3">
+                            <path d="M520 10C420 50 290 150 222 290" />
+                            <path d="M520 380C440 390 370 420 316 470" />
+                        </g>
+                        {gumLeaves.map(([x, y, turn, size]) => (
+                            <use href="#gum-leaf" transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`} />
+                        ))}
+                    </g>
+                </svg>
+            </div>
+        </div>
         <section class="home-hero" aria-labelledby="home-title">
             <div class="hero-copy animate-fade-in">
                 <div class="intro-portrait">
@@ -96,6 +153,7 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
                         <div>
                             <span class="note-greeting">Hello from</span>
                             Melbourne, Australia
+                            <span class="note-clock" data-studio-clock></span>
                         </div>
                         <button type="button" class="postmark" aria-label="Stamp the postcard">
                             <svg viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -108,6 +166,31 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
                     </div>
                 </div>
             </div>
+        </section>
+        <section class="recent" aria-labelledby="recent-title">
+            <div class="recent-heading">
+                <h2 id="recent-title">Recent writing</h2>
+                <a href="/blog/" class="recent-all">
+                    All posts <span aria-hidden="true">→</span>
+                </a>
+            </div>
+            <ul class="recent-posts" role="list">
+                {recentPosts.map(({ url, frontmatter }) => (
+                    <li>
+                        <a
+                            href={url?.replace(/\/*$/, "/")}
+                            lang={containsCjk(frontmatter.title) ? "zh-CN" : undefined}
+                        >
+                            <time datetime={frontmatter.publishedAt} lang="en-AU">
+                                {formatPostDate(frontmatter.publishedAt)}
+                            </time>
+                            <span class="recent-title" style={url && postTitleTransition(url)}>
+                                {frontmatter.title}
+                            </span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
         </section>
     </main>
 </FixedWidthLayout>
@@ -159,13 +242,80 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
 </script>
 
 <style>
+    .home-page {
+        --recent-height: 184px;
+        --lamp-spill: light-dark(transparent, #ffb0660d);
+    }
+
+    /*
+     * The page is lit like the room in the postcard: sun through a window by
+     * day, the desk lamp at night and in the dark theme. Leaves are painted in
+     * the page colour, so they read as gaps in the light and never darken text.
+     */
+    .window-light {
+        --sun: #fffefa;
+        --sun-lean: -22deg;
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+        opacity: 0;
+    }
+    .home-page:has(:global([data-time])) .window-light {
+        opacity: 1;
+    }
+    .home-page:has(:global([data-time="dawn"])) .window-light {
+        --sun: #fef0e4;
+        --sun-lean: -32deg;
+    }
+    .home-page:has(:global([data-time="dusk"])) .window-light {
+        --sun: #fdeed9;
+        --sun-lean: -36deg;
+    }
+    .home-page:has(:global([data-time="night"])) .window-light,
+    :global(:root[data-theme="dark"]) .window-light {
+        display: none;
+    }
+    @media (prefers-color-scheme: dark) {
+        :global(:root:not([data-theme="light"])) .window-light {
+            display: none;
+        }
+    }
+    .light-panes {
+        position: absolute;
+        top: -6%;
+        left: 34%;
+        width: clamp(420px, 46vw, 900px);
+        height: 112%;
+        transform: skewX(var(--sun-lean));
+        background: linear-gradient(var(--sun) 40%, color-mix(in srgb, var(--sun) 45%, transparent));
+        mask:
+            linear-gradient(90deg, transparent, #000 5% 44%, transparent 49% 51%, #000 56% 95%, transparent),
+            linear-gradient(transparent, #000 5% 28%, transparent 32% 33%, #000 37% 61%, transparent 65% 66%, #000 70% 88%, transparent);
+        mask-composite: intersect;
+    }
+    .light-panes svg {
+        width: 100%;
+        height: 100%;
+        transform-origin: 85% 0;
+    }
+    @keyframes leaves-sway {
+        from {
+            transform: rotate(-0.7deg);
+        }
+        to {
+            transform: rotate(0.9deg);
+        }
+    }
+
     .home-hero {
         display: grid;
         grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
         align-items: center;
         gap: 6%;
-        min-height: calc(100svh - 199px);
-        padding-block: clamp(72px, 10vh, 128px);
+        min-height: calc(100svh - 96px - var(--recent-height));
+        padding-block: clamp(56px, 8vh, 128px);
     }
     .hero-copy {
         container-type: inline-size;
@@ -231,7 +381,8 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         background: light-dark(#fffdf7, #302b27);
         border: 1px solid var(--color-border);
         border-radius: 5px;
-        box-shadow: 0 3px 4px #281a0f0a, 0 18px 36px -14px #281a0f30;
+        box-shadow: 0 3px 4px #281a0f0a, 0 18px 36px -14px #281a0f30,
+            0 0 110px var(--lamp-spill);
         rotate: 2deg;
     }
     .studio-vignette::before {
@@ -269,6 +420,12 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         font: italic 16px/1.3 var(--font-display);
         color: var(--color-text-secondary);
     }
+    .note-clock {
+        display: block;
+        min-height: 1.6em;
+        font: 400 11px/1.6 var(--font-code);
+        color: var(--color-text-secondary);
+    }
     .postmark {
         margin-left: auto;
         min-height: 44px;
@@ -279,6 +436,64 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
     }
     .postmark:is(:hover, :focus-visible, :active) {
         opacity: 1;
+    }
+    .recent {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 48px;
+        min-height: var(--recent-height);
+        padding-block: 36px 44px;
+        border-top: 1px solid var(--color-border);
+    }
+    .recent-heading h2 {
+        font: 500 11px/1.5 var(--font-code);
+        text-transform: uppercase;
+    }
+    .recent-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        font-size: 13px;
+        color: var(--color-text-secondary);
+    }
+    .recent-all > span {
+        transition: translate var(--dur-fast) var(--ease-out);
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .recent-all:hover > span {
+            translate: 3px 0;
+        }
+    }
+    .recent-posts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 32px;
+    }
+    .recent-posts a {
+        display: block;
+    }
+    .recent-posts time {
+        display: block;
+        font: 11px/1.5 var(--font-code);
+        color: var(--color-text-secondary);
+    }
+    .recent-title {
+        display: block;
+        margin-top: 12px;
+        font-family: var(--font-display);
+        font-size: 20px;
+        line-height: 1.35;
+        letter-spacing: -0.02em;
+        text-wrap: pretty;
+    }
+    /* keep-all lets Chinese titles break after punctuation instead of mid-word. */
+    .recent-title:lang(zh) {
+        font-size: 19px;
+        line-height: 1.45;
+        letter-spacing: 0;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
     }
     @keyframes settle-postcard {
         from {
@@ -291,7 +506,8 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         .studio-vignette {
             transform: var(--tilt, none);
             box-shadow: 0 3px 4px #281a0f0a,
-                var(--shadow-x, 0px) var(--shadow-y, 18px) 36px -14px #281a0f30;
+                var(--shadow-x, 0px) var(--shadow-y, 18px) 36px -14px #281a0f30,
+                0 0 110px var(--lamp-spill);
             transition: transform 540ms var(--ease-out), box-shadow 540ms var(--ease-out);
         }
         .studio-vignette::after {
@@ -323,6 +539,12 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         }
     }
     @media (prefers-reduced-motion: no-preference) {
+        .window-light {
+            transition: opacity 1.4s ease-out 200ms;
+        }
+        .light-panes svg {
+            animation: leaves-sway 7s ease-in-out infinite alternate;
+        }
         :global(html:not([data-navigated])) .studio-vignette {
             animation: settle-postcard 640ms var(--ease-out) 100ms backwards;
         }
@@ -358,6 +580,19 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         }
     }
     @media (max-width: 900px) {
+        .home-page {
+            --recent-height: 210px;
+        }
+        .recent {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 8px;
+            padding-block: 28px;
+        }
+        .recent-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
         .portrait-note {
             font-size: 12px;
             padding-inline: 0;
@@ -370,6 +605,19 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
             min-height: auto;
             gap: 52px;
             padding-bottom: 56px;
+        }
+        .recent-posts {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0;
+        }
+        .recent-posts a {
+            padding-block: 16px;
+        }
+        .recent-posts li + li {
+            border-top: 1px solid var(--color-border);
+        }
+        .recent-title {
+            margin-top: 6px;
         }
         h1 {
             font-size: min(19cqi, 82px);
@@ -389,6 +637,14 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         }
         .studio-vignette {
             padding: 10px;
+        }
+    }
+    @media (701px <= width <= 900px) {
+        .recent-title {
+            font-size: 18px;
+        }
+        .recent-title:lang(zh) {
+            font-size: 16px;
         }
     }
     @media (701px <= width <= 760px), (max-width: 360px) {

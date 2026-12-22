@@ -322,6 +322,34 @@ test('home entrances run once and finish with readable content', async ({ page }
   await expectNoHorizontalOverflow(page);
 });
 
+test('the desk lamp switches the theme along with the nav buttons', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto('/');
+  const lamp = page.locator('[data-lamp]');
+
+  await lamp.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('button', { name: 'Dark theme' })).toHaveAttribute('aria-pressed', 'true');
+
+  await lamp.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.getByRole('button', { name: 'Light theme' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+for (const [utc, time, clock] of [
+  ['2026-06-15T20:30:00Z', 'dawn', '6:30 am'],
+  ['2026-06-15T02:05:00Z', 'day', '12:05 pm'],
+  ['2026-06-15T08:00:00Z', 'dusk', '6:00 pm'],
+  ['2026-06-15T12:15:00Z', 'night', '10:15 pm'],
+]) {
+  test(`the postcard follows Melbourne time at ${time}`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(utc));
+    await page.goto('/');
+    await expect(page.locator('.studio-scene')).toHaveAttribute('data-time', time);
+    await expect(page.locator('[data-studio-clock]')).toHaveText(clock);
+  });
+}
+
 test('reduced motion keeps home and inner-page content immediately readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const route of ['/', '/about']) {
