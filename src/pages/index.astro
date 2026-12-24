@@ -26,25 +26,6 @@ const recentPosts = Object.values(
     )
     .slice(0, 3);
 
-/** x, y, rotation and scale of each leaf shadow along the two branches. */
-const gumLeaves = [
-    [462, 38, 20, 0.85],
-    [430, 54, 6, 1],
-    [396, 74, 30, 0.9],
-    [364, 98, 12, 1.1],
-    [334, 124, 34, 0.95],
-    [304, 154, 16, 1.1],
-    [276, 188, 38, 0.9],
-    [252, 226, 18, 1.05],
-    [232, 262, 32, 0.9],
-    [222, 290, 6, 1],
-    [450, 390, 24, 0.8],
-    [412, 404, 4, 0.95],
-    [374, 426, 30, 0.85],
-    [340, 450, 14, 1],
-    [316, 470, 36, 0.85],
-];
-
 const roleDescription = `${profile.currentRole} at ${profile.company}`;
 ---
 
@@ -100,25 +81,6 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
     />
 
     <main class="home-page">
-        <div class="window-light" aria-hidden="true">
-            <div class="light-panes">
-                <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
-                    <defs>
-                        <filter id="soft-shadow"><feGaussianBlur stdDeviation="3.2" /></filter>
-                        <path id="gum-leaf" d="M0 0C14 12 22 44 10 96C-8 62-12 26 0 0Z" />
-                    </defs>
-                    <g filter="url(#soft-shadow)" fill="var(--color-bg)">
-                        <g fill="none" stroke="var(--color-bg)" stroke-width="3">
-                            <path d="M520 10C420 50 290 150 222 290" />
-                            <path d="M520 380C440 390 370 420 316 470" />
-                        </g>
-                        {gumLeaves.map(([x, y, turn, size]) => (
-                            <use href="#gum-leaf" transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`} />
-                        ))}
-                    </g>
-                </svg>
-            </div>
-        </div>
         <section class="home-hero" aria-labelledby="home-title">
             <div class="hero-copy animate-fade-in">
                 <div class="intro-portrait">
@@ -245,68 +207,6 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
     .home-page {
         --recent-height: 184px;
         --lamp-spill: light-dark(transparent, #ffb0660d);
-    }
-
-    /*
-     * The page is lit like the room in the postcard: sun through a window by
-     * day, the desk lamp at night and in the dark theme. Leaves are painted in
-     * the page colour, so they read as gaps in the light and never darken text.
-     */
-    .window-light {
-        --sun: #fffefa;
-        --sun-lean: -22deg;
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        overflow: hidden;
-        pointer-events: none;
-        opacity: 0;
-    }
-    .home-page:has(:global([data-time])) .window-light {
-        opacity: 1;
-    }
-    .home-page:has(:global([data-time="dawn"])) .window-light {
-        --sun: #fef0e4;
-        --sun-lean: -32deg;
-    }
-    .home-page:has(:global([data-time="dusk"])) .window-light {
-        --sun: #fdeed9;
-        --sun-lean: -36deg;
-    }
-    .home-page:has(:global([data-time="night"])) .window-light,
-    :global(:root[data-theme="dark"]) .window-light {
-        display: none;
-    }
-    @media (prefers-color-scheme: dark) {
-        :global(:root:not([data-theme="light"])) .window-light {
-            display: none;
-        }
-    }
-    .light-panes {
-        position: absolute;
-        top: -6%;
-        left: 34%;
-        width: clamp(420px, 46vw, 900px);
-        height: 112%;
-        transform: skewX(var(--sun-lean));
-        background: linear-gradient(var(--sun) 40%, color-mix(in srgb, var(--sun) 45%, transparent));
-        mask:
-            linear-gradient(90deg, transparent, #000 5% 44%, transparent 49% 51%, #000 56% 95%, transparent),
-            linear-gradient(transparent, #000 5% 28%, transparent 32% 33%, #000 37% 61%, transparent 65% 66%, #000 70% 88%, transparent);
-        mask-composite: intersect;
-    }
-    .light-panes svg {
-        width: 100%;
-        height: 100%;
-        transform-origin: 85% 0;
-    }
-    @keyframes leaves-sway {
-        from {
-            transform: rotate(-0.7deg);
-        }
-        to {
-            transform: rotate(0.9deg);
-        }
     }
 
     .home-hero {
@@ -539,12 +439,6 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         }
     }
     @media (prefers-reduced-motion: no-preference) {
-        .window-light {
-            transition: opacity 1.4s ease-out 200ms;
-        }
-        .light-panes svg {
-            animation: leaves-sway 7s ease-in-out infinite alternate;
-        }
         :global(html:not([data-navigated])) .studio-vignette {
             animation: settle-postcard 640ms var(--ease-out) 100ms backwards;
         }
