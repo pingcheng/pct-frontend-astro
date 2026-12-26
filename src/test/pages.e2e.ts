@@ -60,6 +60,32 @@ describe('Static Pages Content', () => {
         }
     });
 
+    it('should introduce Wickhollow on the Home page with one plain, crawlable link', () => {
+        loadHtml('index.html');
+        const url = 'https://wickhollow.pingchengtech.com/';
+
+        const links = document.querySelectorAll('a[href*="wickhollow"]');
+        expect(links).toHaveLength(1);
+        expect(links[0].getAttribute('href')).toBe(url);
+        expect(links[0].getAttribute('rel')).toBeNull();
+        // Another game has the same name, so the genre stays next to it.
+        expect(document.querySelector('.game h3')?.textContent).toMatch(
+            /^Wickhollow, a\sfree 3D roguelite$/,
+        );
+        const shots = Array.from(document.querySelectorAll('.game-shots img'));
+        expect(shots.length).toBeGreaterThan(1);
+        expect(shots.every((shot) => shot.getAttribute('alt'))).toBe(true);
+        expect(document.querySelectorAll('.game-dots button')).toHaveLength(shots.length);
+
+        expect(
+            getStructuredData().find((item) => item?.['@type'] === 'VideoGame'),
+        ).toMatchObject({
+            '@id': `${url}#game`,
+            url,
+            creator: { '@type': 'Person', name: 'Ping Cheng' },
+        });
+    });
+
     it('should include homepage SEO metadata and structured data', () => {
         loadHtml('index.html');
 
