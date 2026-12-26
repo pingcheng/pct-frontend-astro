@@ -23,19 +23,30 @@ interface WebsiteData {
     author: { name: string; url: string };
 }
 
+interface VideoGameData {
+    id: string;
+    name: string;
+    url: string;
+    description: string;
+    genre: string;
+    gamePlatform: string;
+    creator: { name: string; url: string };
+}
+
 interface BreadcrumbItem {
     name: string;
     url: string;
 }
 
 interface Props {
-    type: "person" | "website" | "breadcrumb";
+    type: "person" | "website" | "videogame" | "breadcrumb";
     person?: PersonData;
     website?: WebsiteData;
+    videoGame?: VideoGameData;
     breadcrumbItems?: BreadcrumbItem[];
 }
 
-const { type, person, website, breadcrumbItems } = Astro.props;
+const { type, person, website, videoGame, breadcrumbItems } = Astro.props;
 
 function buildStructuredData() {
     switch (type) {
@@ -83,6 +94,25 @@ function buildStructuredData() {
                     "@type": "Person",
                     name: website.author.name,
                     url: website.author.url,
+                },
+            };
+
+        case "videogame":
+            if (!videoGame) return null;
+            return {
+                "@context": "https://schema.org",
+                "@type": "VideoGame",
+                "@id": videoGame.id,
+                name: videoGame.name,
+                url: videoGame.url,
+                description: videoGame.description,
+                genre: videoGame.genre,
+                gamePlatform: videoGame.gamePlatform,
+                isAccessibleForFree: true,
+                creator: {
+                    "@type": "Person",
+                    name: videoGame.creator.name,
+                    url: videoGame.creator.url,
                 },
             };
 

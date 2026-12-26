@@ -79,6 +79,19 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
             author: { name: profile.fullName, url: URLS.WEBSITE.BASE },
         }}
     />
+    <StructuredData
+        type="videogame"
+        videoGame={{
+            // The game's own page uses this ID, so both describe one game.
+            id: `${URLS.PROJECTS.WICKHOLLOW}#game`,
+            name: "Wickhollow",
+            url: URLS.PROJECTS.WICKHOLLOW,
+            description: "A free 3D roguelite you play in the browser.",
+            genre: "Roguelite",
+            gamePlatform: "Web browser",
+            creator: { name: profile.fullName, url: URLS.WEBSITE.BASE },
+        }}
+    />
 
     <main class="home-page">
         <section class="home-hero" aria-labelledby="home-title">
@@ -153,6 +166,32 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
                     </li>
                 ))}
             </ul>
+        </section>
+        <section class="game" aria-labelledby="game-title">
+            <h2 id="game-title">A game I made</h2>
+            <div class="game-card">
+                <div class="game-copy">
+                    <h3>Wickhollow, a&nbsp;free 3D roguelite</h3>
+                    <p>
+                        It’s in the same family as Vampire Survivors and
+                        Brotato, but in 3D: your weapons fire on their own while
+                        you move, dash, light braziers and shop between waves.
+                        It runs on a computer or a phone, with no download, no
+                        account and no ads.
+                    </p>
+                    <a href={URLS.PROJECTS.WICKHOLLOW} class="game-link">
+                        Play Wickhollow in your browser <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+                <img
+                    src="/images/wickhollow/old-kilns.webp"
+                    alt="Wickhollow gameplay: a Keeper in a purple cloak fights crabs, boars and moths around a lit brazier, on a stone floor beside a lake of lava"
+                    width="1200"
+                    height="675"
+                    loading="lazy"
+                    decoding="async"
+                />
+            </div>
         </section>
     </main>
 </FixedWidthLayout>
@@ -337,19 +376,24 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
     .postmark:is(:hover, :focus-visible, :active) {
         opacity: 1;
     }
-    .recent {
+    .recent,
+    .game {
         display: grid;
         grid-template-columns: 200px minmax(0, 1fr);
         gap: 48px;
-        min-height: var(--recent-height);
         padding-block: 36px 44px;
         border-top: 1px solid var(--color-border);
     }
-    .recent-heading h2 {
+    .recent {
+        min-height: var(--recent-height);
+    }
+    .recent-heading h2,
+    .game h2 {
         font: 500 11px/1.5 var(--font-code);
         text-transform: uppercase;
     }
-    .recent-all {
+    .recent-all,
+    .game-link {
         display: inline-flex;
         align-items: center;
         gap: 10px;
@@ -357,11 +401,13 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         font-size: 13px;
         color: var(--color-text-secondary);
     }
-    .recent-all > span {
+    .recent-all > span,
+    .game-link > span {
         transition: translate var(--dur-fast) var(--ease-out);
     }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-        .recent-all:hover > span {
+        .recent-all:hover > span,
+        .game-link:hover > span {
             translate: 3px 0;
         }
     }
@@ -394,6 +440,43 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         letter-spacing: 0;
         word-break: keep-all;
         overflow-wrap: anywhere;
+    }
+    /* The same three columns as the posts above: the words take one, the picture two. */
+    .game-card {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 32px;
+        position: relative;
+    }
+    .game h3 {
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 400;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+    }
+    .game p {
+        margin-block: 12px 8px;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--color-text-secondary);
+        text-wrap: pretty;
+    }
+    .game .game-link {
+        color: var(--color-accent);
+    }
+    /* The picture opens the game too, without a second link to the same page. */
+    .game-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+    .game img {
+        grid-column: span 2;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--color-border);
+        border-radius: 5px;
     }
     @keyframes settle-postcard {
         from {
@@ -477,10 +560,20 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         .home-page {
             --recent-height: 210px;
         }
-        .recent {
+        .recent,
+        .game {
             grid-template-columns: minmax(0, 1fr);
             gap: 8px;
             padding-block: 28px;
+        }
+        .game {
+            gap: 20px;
+        }
+        .game-card {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .game img {
+            grid-column: auto;
         }
         .recent-heading {
             display: flex;
@@ -500,9 +593,14 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
             gap: 52px;
             padding-bottom: 56px;
         }
-        .recent-posts {
+        .recent-posts,
+        .game-card {
             grid-template-columns: minmax(0, 1fr);
             gap: 0;
+        }
+        .game img {
+            order: -1;
+            margin-bottom: 20px;
         }
         .recent-posts a {
             padding-block: 16px;

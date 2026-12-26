@@ -12,4 +12,7 @@ export const URLS = {
   COMPANY: {
     REA_GROUP: "https://www.rea-group.com",
   },
+  PROJECTS: {
+    WICKHOLLOW: "https://wickhollow.pingchengtech.com/",
+  },
 } as const;
