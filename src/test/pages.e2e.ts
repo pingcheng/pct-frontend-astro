@@ -72,7 +72,10 @@ describe('Static Pages Content', () => {
         expect(document.querySelector('.game h3')?.textContent).toMatch(
             /^Wickhollow, a\sfree 3D roguelite$/,
         );
-        expect(document.querySelector('.game img')?.getAttribute('alt')).toBeTruthy();
+        const shots = Array.from(document.querySelectorAll('.game-shots img'));
+        expect(shots.length).toBeGreaterThan(1);
+        expect(shots.every((shot) => shot.getAttribute('alt'))).toBe(true);
+        expect(document.querySelectorAll('.game-dots button')).toHaveLength(shots.length);
 
         expect(
             getStructuredData().find((item) => item?.['@type'] === 'VideoGame'),

@@ -27,6 +27,25 @@ const recentPosts = Object.values(
     .slice(0, 3);
 
 const roleDescription = `${profile.currentRole} at ${profile.company}`;
+
+const gameShots = [
+    {
+        file: "snuffer-boss-toll",
+        alt: "Wickhollow boss fight: a Keeper in a yellow coat swings a golden arc at small monsters while the Snuffer, a giant scowling bell with a crown, looms behind",
+    },
+    {
+        file: "candle-hall-wick",
+        alt: "A Keeper with a red scarf sweeps a golden arc through a crowd of monsters, beside a burning brazier under stained glass windows",
+    },
+    {
+        file: "old-kilns-cinder",
+        alt: "Blue lightning leaps from a Keeper’s fork through a row of monsters, with molten metal falling in the background",
+    },
+    {
+        file: "buried-belfry-morrow",
+        alt: "A Keeper in a crimson jacket lunges with a blue arc between two groups of monsters, with brass bells and snow behind",
+    },
+];
 ---
 
 <FixedWidthLayout
@@ -183,14 +202,31 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
                         Play Wickhollow in your browser <span aria-hidden="true">→</span>
                     </a>
                 </div>
-                <img
-                    src="/images/wickhollow/candle-hall.webp"
-                    alt="Wickhollow gameplay: a Keeper with a glowing golden sword fights boars, crabs and round green Blots between burning braziers, in a hall with stained glass windows"
-                    width="1200"
-                    height="675"
-                    loading="lazy"
-                    decoding="async"
-                />
+                <div class="game-gallery">
+                    <ul class="game-shots" role="list" aria-label="Pictures from the game">
+                        {gameShots.map(({ file, alt }) => (
+                            <li>
+                                <img
+                                    src={`/images/wickhollow/${file}.webp`}
+                                    alt={alt}
+                                    width="1200"
+                                    height="675"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                    <div class="game-dots" role="group" aria-label="Choose a picture">
+                        {gameShots.map((_, index) => (
+                            <button
+                                type="button"
+                                aria-label={`Picture ${index + 1} of ${gameShots.length}`}
+                                aria-current={index === 0 ? "true" : undefined}
+                            />
+                        ))}
+                    </div>
+                </div>
             </div>
         </section>
     </main>
@@ -239,6 +275,38 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         };
         card.addEventListener("pointerleave", reset);
         card.addEventListener("pointercancel", reset);
+    });
+
+    document.addEventListener("astro:page-load", () => {
+        const shots = document.querySelector<HTMLElement>(".game-shots");
+        if (!shots) return;
+
+        const dots = document.querySelectorAll(".game-dots button");
+        dots.forEach((dot, index) => {
+            dot.addEventListener("click", () => {
+                shots.scrollTo({ left: index * shots.clientWidth });
+            });
+        });
+        shots.addEventListener("scroll", () => {
+            const current = Math.round(shots.scrollLeft / shots.clientWidth);
+            dots.forEach((dot, index) => {
+                if (index === current) dot.setAttribute("aria-current", "true");
+                else dot.removeAttribute("aria-current");
+            });
+        }, { passive: true });
+
+        // Lazy loading alone fetches the next pictures while they are still far below the screen.
+        new IntersectionObserver(([entry], observer) => {
+            if (!entry.isIntersecting) return;
+            shots.dataset.seen = "";
+            observer.disconnect();
+        }).observe(shots);
+
+        // A click on a picture opens the game through the one real link, keeping
+        // modifier keys, so there are no repeated links to the same page.
+        shots.addEventListener("click", (event) => {
+            document.querySelector(".game-link")?.dispatchEvent(new MouseEvent("click", event));
+        });
     });
 </script>
 
@@ -446,7 +514,6 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 32px;
-        position: relative;
     }
     .game h3 {
         font-family: var(--font-display);
@@ -465,18 +532,69 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
     .game .game-link {
         color: var(--color-accent);
     }
-    /* The picture opens the game too, without a second link to the same page. */
-    .game-link::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-    }
-    .game img {
+    .game-gallery {
         grid-column: span 2;
-        width: 100%;
-        height: auto;
+    }
+    .game-shots {
+        display: flex;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
         border: 1px solid var(--color-border);
         border-radius: 5px;
+        cursor: pointer;
+    }
+    .game-shots:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 5px;
+    }
+    .game-shots li {
+        flex: 0 0 100%;
+        aspect-ratio: 16 / 9;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+    }
+    .game-shots img {
+        width: 100%;
+        height: auto;
+    }
+    @media (scripting: enabled) {
+        .game-shots:not([data-seen]) li + li img {
+            display: none;
+        }
+    }
+    /* Small square markers, like the one beside the current page in the menu. */
+    .game-dots {
+        display: flex;
+        margin: 0 -9px -20px;
+    }
+    .game-dots button {
+        height: 44px;
+        padding-inline: 9px;
+        color: var(--color-text-secondary);
+    }
+    .game-dots button::before {
+        content: "";
+        display: block;
+        width: 6px;
+        height: 6px;
+        background: currentColor;
+        transition: width var(--dur-medium) var(--ease-out);
+    }
+    .game-dots button:is(:hover, [aria-current]) {
+        color: var(--color-accent);
+    }
+    .game-dots button[aria-current]::before {
+        width: 20px;
+    }
+    .game-dots button:focus-visible {
+        outline-offset: -8px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .game-shots {
+            scroll-behavior: smooth;
+        }
     }
     @keyframes settle-postcard {
         from {
@@ -572,7 +690,7 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
         .game-card {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-        .game img {
+        .game-gallery {
             grid-column: auto;
         }
         .recent-heading {
@@ -598,9 +716,11 @@ const roleDescription = `${profile.currentRole} at ${profile.company}`;
             grid-template-columns: minmax(0, 1fr);
             gap: 0;
         }
-        .game img {
+        .game-gallery {
             order: -1;
-            margin-bottom: 20px;
+        }
+        .game-dots {
+            margin-bottom: 4px;
         }
         .recent-posts a {
             padding-block: 16px;

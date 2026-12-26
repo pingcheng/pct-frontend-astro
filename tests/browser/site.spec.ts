@@ -350,6 +350,25 @@ for (const [utc, time, clock] of [
   });
 }
 
+test('the game pictures change with the dots and open the game', async ({ page }) => {
+  await page.route('https://wickhollow.pingchengtech.com/', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Wickhollow</title>' }),
+  );
+  await page.goto('/');
+
+  const shots = page.locator('.game-shots');
+  const dot = page.getByRole('button', { name: 'Picture 3 of 4' });
+  await expect(page.getByRole('button', { name: 'Picture 1 of 4' })).toHaveAttribute('aria-current', 'true');
+  await dot.click();
+  await expect(dot).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('.game-dots [aria-current]')).toHaveCount(1);
+  await expect(shots.locator('img').nth(2)).toBeInViewport({ ratio: 0.9 });
+  await expectNoHorizontalOverflow(page);
+
+  await shots.click();
+  await expect(page).toHaveURL('https://wickhollow.pingchengtech.com/');
+});
+
 test('reduced motion keeps home and inner-page content immediately readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const route of ['/', '/about']) {
