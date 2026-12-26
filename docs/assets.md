@@ -68,7 +68,7 @@ Images use WebP quality 90, with a maximum width of 1600 pixels (512 for the ava
 | /images/blog/deleting-my-agent-instructions/merge-gate-flow.webp | 1344 × 756  | 420 → 34 KiB         | Generated 1344 × 756 JPG for the blog post, converted at WebP q80                                 |
 | /images/blog/the-future-of-programmers/cover.webp                | 1280 × 720  | 1334 → 45 KiB        | Generated 1672 × 941 PNG for the blog post, resized and converted at WebP q80                     |
 | /images/blog/the-future-of-programmers/software-factory.webp     | 1600 × 900  | 1271 → 59 KiB        | Generated 1672 × 941 PNG for the blog post, resized and converted at WebP q80                     |
-| /images/wickhollow/old-kilns.webp                                | 1200 × 675  | 201 → 113 KiB        | Wickhollow gameplay screenshot (1600 × 900 WebP), cropped, resized and converted at WebP q80      |
+| /images/wickhollow/snuffer-boss-fight.webp                       | 1152 × 648  | 132 → 71 KiB         | Wickhollow gameplay screenshot (1600 × 900 WebP), cropped and converted at WebP q80               |
 
 ## Inter
 
